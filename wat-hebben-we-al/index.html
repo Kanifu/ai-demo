@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wat hebben we al? (demo)</title>
+  <style>
+:root {
+  --bg: #f6f5f1;
+  --surface: #ffffff;
+  --text: #1e2a2d;
+  --muted: #4f5d61;
+  --line: #d9dcd6;
+  --accent: #1d6b66;
+  --accent-strong: #154f4b;
+  --accent-soft: #e3f0ee;
+  --focus: #b4560f;
+  --danger: #a3261b;
+  --persoon: #2f5d8a;
+  --oplossing: #6a4c93;
+  --materiaal: #7a5a12;
+  --capaciteit: #8a3b4a;
+  --community: #2e6b34;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(20, 30, 30, .06), 0 4px 14px rgba(20, 30, 30, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151b1c;
+    --surface: #1e2628;
+    --text: #e8ecea;
+    --muted: #aab6b4;
+    --line: #34403f;
+    --accent: #7cc7bf;
+    --accent-strong: #a6dcd5;
+    --accent-soft: #23393a;
+    --focus: #f0a35e;
+    --danger: #ff8f84;
+    --persoon: #8fb8e3;
+    --oplossing: #c2a6ea;
+    --materiaal: #e2c072;
+    --capaciteit: #eba0ae;
+    --community: #92d39a;
+    --shadow: none;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 16px; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: .4rem 0 .4rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .5rem; }
+.lead { color: var(--muted); margin: 0 0 1.2rem; max-width: 60ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+.skip { position: absolute; left: -999px; top: 8px; background: var(--surface); padding: 8px 12px; z-index: 100; }
+.skip:focus { left: 8px; }
+
+/* Header */
+.top { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 10; }
+.top-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 8px; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: var(--surface);
+  display: grid; place-items: center; font-weight: 700; font-size: 1.3rem; flex: none;
+}
+.brand-name { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.brand-sub { margin: 0; color: var(--muted); font-size: .85rem; }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab {
+  background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 12px;
+  font: inherit; font-size: .95rem; color: var(--muted); cursor: pointer; white-space: nowrap;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-current="page"] { color: var(--accent-strong); border-bottom-color: var(--accent); font-weight: 600; }
+.count {
+  display: inline-block; min-width: 1.5em; padding: 0 6px; margin-left: 4px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-strong); font-size: .8rem; text-align: center;
+}
+
+main { padding-top: 16px; padding-bottom: 64px; }
+main:focus { outline: none; }
+.demo-note {
+  font-size: .85rem; color: var(--muted); background: var(--accent-soft); border-radius: 8px;
+  padding: 6px 12px; display: inline-block; margin: 0 0 8px;
+}
+
+/* Buttons */
+.btn {
+  font: inherit; font-size: .95rem; border-radius: 10px; padding: 10px 18px; cursor: pointer;
+  border: 2px solid transparent; min-height: 44px;
+}
+.btn-primary { background: var(--accent); color: var(--surface); }
+.btn-primary:hover { background: var(--accent-strong); }
+.btn-ghost { background: transparent; color: var(--accent-strong); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn-klein { padding: 6px 12px; min-height: 38px; font-size: .9rem; }
+
+/* Search */
+.zoekform { display: flex; gap: 8px; }
+.zoekform input {
+  flex: 1; min-width: 0; font: inherit; padding: 12px 14px; border: 2px solid var(--line);
+  border-radius: 10px; background: var(--surface); color: var(--text);
+}
+.zoekform input:focus { border-color: var(--accent); }
+.voorbeelden { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 24px; }
+.voorbeelden-label { color: var(--muted); font-size: .9rem; }
+.chip {
+  font: inherit; font-size: .85rem; background: var(--surface); color: var(--text); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; text-align: left;
+}
+.chip:hover { border-color: var(--accent); }
+
+/* Results */
+.interpretatie {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 16px; margin-bottom: 12px;
+}
+.interpretatie p { margin: 0 0 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter {
+  font: inherit; font-size: .85rem; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer;
+}
+.filter[aria-pressed="true"] { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+
+.kaarten { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.kaart {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px;
+}
+.kaart h3 { margin: 0; font-size: 1.05rem; line-height: 1.3; }
+.kaart .sub { margin: 0; color: var(--muted); font-size: .9rem; }
+.kaart .beschr { margin: 0; font-size: .95rem; }
+.meta { font-size: .85rem; color: var(--muted); margin: 0; }
+.meta strong { color: var(--text); font-weight: 600; }
+.waarom { font-size: .8rem; color: var(--muted); margin: 0; font-style: italic; }
+.kaart .btn { align-self: flex-start; margin-top: auto; }
+.kaart-voet { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.nieuw-badge { font-size: .75rem; background: var(--accent-soft); color: var(--accent-strong); padding: 2px 8px; border-radius: 999px; }
+
+.soort {
+  display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: .04em; align-self: flex-start;
+}
+.soort::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.soort-persoon { color: var(--persoon); }
+.soort-oplossing { color: var(--oplossing); }
+.soort-materiaal { color: var(--materiaal); }
+.soort-capaciteit { color: var(--capaciteit); }
+.soort-community { color: var(--community); }
+.kaart[data-soort] { border-top: 4px solid; }
+.kaart[data-soort="persoon"] { border-top-color: var(--persoon); }
+.kaart[data-soort="oplossing"] { border-top-color: var(--oplossing); }
+.kaart[data-soort="materiaal"] { border-top-color: var(--materiaal); }
+.kaart[data-soort="capaciteit"] { border-top-color: var(--capaciteit); }
+.kaart[data-soort="community"] { border-top-color: var(--community); }
+
+.leeg { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; }
+.leeg p { margin: 0 0 12px; }
+
+/* Stats */
+.overzicht { margin-top: 32px; }
+.stats { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.stats li { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.stats .getal { display: block; font-size: 1.6rem; font-weight: 700; color: var(--accent-strong); }
+.stats .label { color: var(--muted); font-size: .9rem; }
+
+/* Forms */
+.form { gap: 16px; max-width: 680px; }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 600; margin-bottom: 8px; }
+.soortkeuze { display: flex; flex-wrap: wrap; gap: 8px; }
+.soortkeuze label {
+  display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 10px;
+  padding: 8px 12px; cursor: pointer;
+}
+.soortkeuze input { accent-color: var(--accent); width: 18px; height: 18px; }
+.soortkeuze label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.veld { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.veld label { font-weight: 600; }
+.veld input, .veld textarea, .veld select {
+  font: inherit; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px;
+  background: var(--surface); color: var(--text);
+}
+.veld input:focus, .veld textarea:focus, .veld select:focus { border-color: var(--accent); }
+.veld-rij { display: flex; gap: 16px; flex-wrap: wrap; }
+.veld-rij .veld { min-width: 220px; }
+.hulp { margin: 0; font-size: .85rem; color: var(--muted); }
+.verplicht { font-weight: 400; color: var(--muted); font-size: .85rem; }
+.fout { color: var(--danger); margin: 0; min-height: 1em; }
+[aria-invalid="true"] { border-color: var(--danger) !important; }
+.bevestiging { margin-top: 16px; border-left: 4px solid var(--accent); }
+
+/* Lists */
+.lijst { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.status { font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); }
+
+/* Dialog */
+dialog {
+  border: 0; border-radius: var(--radius); padding: 24px; width: min(520px, calc(100vw - 32px));
+  background: var(--surface); color: var(--text); box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+dialog::backdrop { background: rgba(15, 25, 25, .45); }
+.vd-over { color: var(--muted); margin-top: 0; }
+.knoppen { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+
+/* Tour */
+.tour { position: fixed; inset: 0; z-index: 50; }
+.tour-highlight {
+  position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(15, 25, 25, .55);
+  outline: 3px solid var(--focus); transition: all .25s ease; pointer-events: none;
+}
+.tour-highlight.geen { width: 0; height: 0; left: 50%; top: 40%; outline: 0; }
+.tour-pop {
+  position: absolute; width: min(400px, calc(100vw - 32px)); background: var(--surface); color: var(--text);
+  border-radius: var(--radius); padding: 20px; box-shadow: 0 10px 40px rgba(0,0,0,.3);
+}
+.tour-pop:focus { outline: none; }
+.tour-pop h2 { font-size: 1.15rem; }
+.tour-pop p { margin: 0 0 8px; }
+.tour-stap { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent-strong); font-weight: 700; }
+.tour-pop .knoppen { margin-top: 12px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg);
+  padding: 10px 18px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 60;
+  max-width: calc(100vw - 32px);
+}
+.toast.zichtbaar { opacity: 1; }
+
+@media (max-width: 560px) {
+  html { font-size: 106%; }
+  .brand-sub { display: none; }
+  .zoekform { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Demo-omgeving: toegevoegd voor het delen met externen */
+.demo-balk{background:#1d7296;color:#fff;font:600 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 16px;text-align:center}
+.demo-balk b{background:#fff;color:#1d7296;border-radius:999px;padding:1px 10px;margin-right:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.demo-balk span{font-weight:400}
+.demo-voet{max-width:960px;margin:0 auto;padding:20px 16px 40px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6e777e;text-align:center}
+@media (prefers-color-scheme: dark){.demo-voet{color:#a9b0b5}}
+
+  </style>
+</head>
+<body>
+  <div class="demo-balk" role="note"><b>Demo-omgeving</b>Gebouwd door AI in 6 minuten en 22 seconden, met verzonnen gegevens. <span>Vul geen echte gegevens in. Wat je invult, blijft alleen in je eigen browser.</span> <a href="../" style="color:#fff;margin-left:8px;white-space:nowrap">Naar het overzicht</a></div>
+<a class="skip" href="#main">Ga direct naar de inhoud</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">?</span>
+        <div>
+          <p class="brand-name">Wat hebben we al?</p>
+          <p class="brand-sub">Kennis, ervaring en spullen binnen Cosis delen</p>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost" id="start-tour">Rondleiding</button>
+    </div>
+    <nav class="wrap tabs" aria-label="Hoofdmenu">
+      <button type="button" class="tab" data-view="zoeken" aria-current="page">Vraag stellen</button>
+      <button type="button" class="tab" data-view="delen" id="tab-delen">Iets delen</button>
+      <button type="button" class="tab" data-view="vragenbord">Vragenbord</button>
+      <button type="button" class="tab" data-view="verzoeken">Mijn verzoeken <span class="count" id="verzoek-count">0</span></button>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <p class="demo-note" role="note">Prototype met verzonnen voorbeelddata. Zet hier geen cli&euml;ntgegevens in.</p>
+
+    <!-- ===== Vraag stellen ===== -->
+    <section data-section="zoeken" aria-labelledby="h-zoeken">
+      <h1 id="h-zoeken">Wat zoek je?</h1>
+      <p class="lead">Stel je vraag zoals je hem aan een collega zou stellen. We zoeken bij collega&rsquo;s, oplossingen, materiaal, capaciteit en in de community.</p>
+
+      <form id="zoekform" class="zoekform" role="search">
+        <label for="vraag" class="sr-only">Jouw vraag</label>
+        <input id="vraag" name="vraag" type="search" autocomplete="off"
+               placeholder="Bijvoorbeeld: Wie heeft ervaring met prikkelarm inrichten?">
+        <button type="submit" class="btn btn-primary">Zoek</button>
+      </form>
+
+      <div class="voorbeelden" aria-label="Voorbeeldvragen">
+        <span class="voorbeelden-label">Probeer:</span>
+        <button type="button" class="chip" data-vb="Wie heeft ervaring met prikkelarm inrichten?">Wie heeft ervaring met prikkelarm inrichten?</button>
+        <button type="button" class="chip" data-vb="Waar is een goede overdracht al eens bedacht?">Waar is een goede overdracht al eens bedacht?</button>
+        <button type="button" class="chip" data-vb="Heeft een andere locatie nog een tillift beschikbaar?">Heeft een andere locatie nog een tillift beschikbaar?</button>
+        <button type="button" class="chip" data-vb="Kan iemand bijspringen in de avonddienst?">Kan iemand bijspringen in de avonddienst?</button>
+        <button type="button" class="chip" data-vb="Wat is er in de buurt voor dagbesteding buiten?">Wat is er in de buurt voor dagbesteding buiten?</button>
+      </div>
+
+      <div id="resultaten" class="resultaten" aria-live="polite"></div>
+
+      <div id="overzicht" class="overzicht">
+        <h2>Zo hebben we al gedeeld</h2>
+        <ul class="stats" id="stats"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Iets delen ===== -->
+    <section data-section="delen" aria-labelledby="h-delen" hidden>
+      <h1 id="h-delen">Deel wat jouw team al heeft</h1>
+      <p class="lead">Is er kennis, een goede werkwijze, materiaal of tijd over? Zet het erin, dan kunnen collega&rsquo;s het vinden in plaats van het opnieuw te bedenken of te kopen.</p>
+
+      <form id="deelform" class="kaart form" novalidate>
+        <fieldset>
+          <legend>Wat wil je delen?</legend>
+          <div class="soortkeuze" id="soortkeuze"></div>
+        </fieldset>
+
+        <div class="veld">
+          <label for="d-titel">Korte titel <span class="verplicht">(verplicht)</span></label>
+          <input id="d-titel" required maxlength="90" aria-describedby="d-titel-hulp">
+          <p class="hulp" id="d-titel-hulp">Bijvoorbeeld: &ldquo;Twee rolstoelen over na verhuizing&rdquo;</p>
+        </div>
+
+        <div class="veld">
+          <label for="d-beschrijving">Beschrijving <span class="verplicht">(verplicht)</span></label>
+          <textarea id="d-beschrijving" rows="4" required maxlength="500" aria-describedby="d-beschr-hulp"></textarea>
+          <p class="hulp" id="d-beschr-hulp">Wat is het, voor wie is het handig en hoe kan iemand het krijgen? Zet geen namen van cli&euml;nten erin.</p>
+        </div>
+
+        <div class="veld-rij">
+          <div class="veld">
+            <label for="d-locatie">Locatie</label>
+            <select id="d-locatie"></select>
+          </div>
+          <div class="veld">
+            <label for="d-trefwoorden">Trefwoorden</label>
+            <input id="d-trefwoorden" aria-describedby="d-tref-hulp">
+            <p class="hulp" id="d-tref-hulp">Scheid ze met komma&rsquo;s, bijvoorbeeld: rolstoel, mobiliteit</p>
+          </div>
+        </div>
+
+        <p class="fout" id="deel-fout" role="alert"></p>
+        <button type="submit" class="btn btn-primary">Delen</button>
+      </form>
+      <div id="deel-bevestiging" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== Vragenbord ===== -->
+    <section data-section="vragenbord" aria-labelledby="h-vragenbord" hidden>
+      <h1 id="h-vragenbord">Vragenbord</h1>
+      <p class="lead">Vragen waar nog geen antwoord op is. Kun jij helpen of weet je iemand? Laat het weten.</p>
+      <ul class="lijst" id="vragenlijst"></ul>
+    </section>
+
+    <!-- ===== Mijn verzoeken ===== -->
+    <section data-section="verzoeken" aria-labelledby="h-verzoeken" hidden>
+      <h1 id="h-verzoeken">Mijn verzoeken</h1>
+      <p class="lead">Wat je hebt aangevraagd of waarvoor je contact hebt gezocht. In dit prototype gaat er geen bericht echt de deur uit.</p>
+      <ul class="lijst" id="verzoekenlijst"></ul>
+    </section>
+  </main>
+  <footer class="demo-voet">Dit is een demo-omgeving en geen product van Cosis. Het idee komt van Jostein, een collega bij Cosis. Zijn tekst is letterlijk als opdracht aan de AI gegeven. Iedere bezoeker werkt in een eigen kopie: wat jij invult of deelt, ziet niemand anders.</footer>
+
+
+  <!-- Dialoog voor een verzoek -->
+  <dialog id="verzoek-dialog" aria-labelledby="vd-titel">
+    <form method="dialog" id="verzoekform">
+      <h2 id="vd-titel">Verzoek sturen</h2>
+      <p id="vd-over" class="vd-over"></p>
+      <div class="veld">
+        <label for="vd-bericht">Jouw bericht</label>
+        <textarea id="vd-bericht" rows="4" maxlength="400"></textarea>
+        <p class="hulp">Houd het kort en zet geen cli&euml;ntgegevens erin.</p>
+      </div>
+      <div class="knoppen">
+        <button type="button" class="btn btn-ghost" id="vd-annuleer">Annuleren</button>
+        <button type="submit" class="btn btn-primary" value="ok">Versturen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Rondleiding -->
+  <div id="tour" class="tour" hidden>
+    <div class="tour-highlight" id="tour-highlight"></div>
+    <div class="tour-pop" id="tour-pop" role="dialog" aria-modal="true" aria-labelledby="tour-titel" aria-describedby="tour-tekst" tabindex="-1">
+      <p class="tour-stap" id="tour-stap"></p>
+      <h2 id="tour-titel"></h2>
+      <p id="tour-tekst"></p>
+      <div class="knoppen">
+        <button type="button" class="btn btn-ghost" id="tour-sluit">Overslaan</button>
+        <button type="button" class="btn btn-ghost" id="tour-terug">Vorige</button>
+        <button type="button" class="btn btn-primary" id="tour-verder">Volgende</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script>
+// ALLE gegevens hieronder zijn verzonnen voorbeelddata. Namen, locaties en
+// contactgegevens bestaan niet. Er staan bewust geen cliëntgegevens in.
+
+window.LOCATIES = [
+  'De Linde (Assen)',
+  'Het Dijkhuis (Groningen)',
+  'Zonnehoek (Veendam)',
+  'De Wiekslag (Drachten)',
+  'Buitenplaats Esdal (Emmen)',
+  'Dagbesteding De Werkplaats (Hoogezand)',
+];
+
+window.SOORTEN = {
+  persoon: { label: 'Collega', meervoud: 'Collega’s', actie: 'Vraag om mee te denken' },
+  oplossing: { label: 'Oplossing', meervoud: 'Oplossingen', actie: 'Vraag om uitleg' },
+  materiaal: { label: 'Materiaal', meervoud: 'Materiaal', actie: 'Vraag om te lenen' },
+  capaciteit: { label: 'Capaciteit', meervoud: 'Capaciteit', actie: 'Vraag om inzet' },
+  community: { label: 'Community', meervoud: 'Community', actie: 'Leg contact' },
+};
+
+window.ITEMS = [
+  // ---------- Collega's (kennis & ervaring) ----------
+  {
+    id: 'p1', soort: 'persoon', titel: 'Sanne Hoekstra', sub: 'Gedragsdeskundige',
+    locatie: 'Het Dijkhuis (Groningen)',
+    beschrijving: 'Heeft op drie woongroepen een prikkelarme inrichting opgezet en begeleidt teams bij onrust en overprikkeling.',
+    trefwoorden: ['prikkelarm', 'prikkels', 'overprikkeling', 'onrust', 'autisme', 'inrichting', 'gedrag'],
+    beschikbaar: 'Meedenken: 30 minuten per week',
+  },
+  {
+    id: 'p2', soort: 'persoon', titel: 'Ruben Smit', sub: 'Persoonlijk begeleider',
+    locatie: 'De Wiekslag (Drachten)',
+    beschrijving: 'Werkt al vijf jaar met pictogrammen en dagplanners op een tablet. Gaf een interne training “visueel ondersteunen”.',
+    trefwoorden: ['pictogrammen', 'dagplanner', 'tablet', 'visueel', 'communicatie', 'structuur', 'app'],
+    beschikbaar: 'Meedenken of meelopen op afspraak',
+  },
+  {
+    id: 'p3', soort: 'persoon', titel: 'Fatma Yilmaz', sub: 'Verpleegkundige',
+    locatie: 'Zonnehoek (Veendam)',
+    beschrijving: 'Aandachtsvelder slikproblemen en voeding. Kent de werkwijze met aangepaste consistenties en de bijbehorende hulpmiddelen.',
+    trefwoorden: ['slikken', 'voeding', 'dysfagie', 'eten', 'drinken', 'consistentie', 'hulpmiddelen'],
+    beschikbaar: 'Telefonisch overleg, di en do',
+  },
+  {
+    id: 'p4', soort: 'persoon', titel: 'Henk Veenstra', sub: 'Medewerker facilitair',
+    locatie: 'Buitenplaats Esdal (Emmen)',
+    beschrijving: 'Weet welke hulpmiddelen en meubels er in de regio op voorraad staan en regelt verhuizing tussen locaties.',
+    trefwoorden: ['hulpmiddelen', 'meubels', 'tillift', 'rolstoel', 'voorraad', 'verhuizen', 'facilitair', 'inkoop'],
+    beschikbaar: 'Bereikbaar op werkdagen',
+  },
+  {
+    id: 'p5', soort: 'persoon', titel: 'Lotte Bakker', sub: 'Activiteitenbegeleider',
+    locatie: 'Dagbesteding De Werkplaats (Hoogezand)',
+    beschrijving: 'Zet samen met buurtvrijwilligers moestuin- en kookprojecten op. Heeft goede contacten met het wijkteam.',
+    trefwoorden: ['moestuin', 'tuin', 'koken', 'vrijwilligers', 'buurt', 'dagbesteding', 'activiteiten', 'wijk'],
+    beschikbaar: 'Meedenken: elke vrijdagmiddag',
+  },
+  {
+    id: 'p6', soort: 'persoon', titel: 'Jeroen Mulder', sub: 'Teamleider wonen',
+    locatie: 'De Linde (Assen)',
+    beschrijving: 'Ervaring met zelfroosteren en een flexpool tussen twee locaties. Kan vertellen wat werkte en wat niet.',
+    trefwoorden: ['rooster', 'zelfroosteren', 'flexpool', 'capaciteit', 'personeel', 'inval', 'planning'],
+    beschikbaar: 'Meedenken op afspraak',
+  },
+  {
+    id: 'p7', soort: 'persoon', titel: 'Noor de Jong', sub: 'Ergotherapeut',
+    locatie: 'Het Dijkhuis (Groningen)',
+    beschrijving: 'Adviseert over aanpassingen in huis, valpreventie en het slim inzetten van bestaande hulpmiddelen.',
+    trefwoorden: ['ergotherapie', 'valpreventie', 'vallen', 'hulpmiddelen', 'aanpassing', 'tillift', 'rolstoel', 'mobiliteit'],
+    beschikbaar: 'Spreekuur: maandagochtend',
+  },
+  {
+    id: 'p8', soort: 'persoon', titel: 'Kim Postma', sub: 'Persoonlijk begeleider',
+    locatie: 'Zonnehoek (Veendam)',
+    beschrijving: 'Begeleidt ouder wordende bewoners met beginnende dementie en maakte een aangepaste dagstructuur.',
+    trefwoorden: ['dementie', 'ouder', 'ouderen', 'dagstructuur', 'geheugen', 'vergeetachtig', 'structuur'],
+    beschikbaar: 'Meedenken: 30 minuten per week',
+  },
+
+  // ---------- Oplossingen & goede voorbeelden ----------
+  {
+    id: 'o1', soort: 'oplossing', titel: 'Prikkelarme huiskamerhoek in vijf stappen',
+    locatie: 'Het Dijkhuis (Groningen)',
+    beschrijving: 'Stappenplan met materiaallijst (scherm, gedimde verlichting, koptelefoon) en ervaringen na drie maanden: minder onrust aan het eind van de dag.',
+    trefwoorden: ['prikkelarm', 'prikkels', 'onrust', 'huiskamer', 'inrichting', 'autisme', 'rust'],
+    eigenaar: 'Sanne Hoekstra', datum: 'maart 2026',
+  },
+  {
+    id: 'o2', soort: 'oplossing', titel: 'Overdracht met een vaste checklist op de tablet',
+    locatie: 'De Linde (Assen)',
+    beschrijving: 'Korte digitale overdracht die de dienstwissel met tien minuten verkortte. Inclusief sjabloon en uitleg voor nieuwe collega’s.',
+    trefwoorden: ['overdracht', 'checklist', 'tablet', 'dienst', 'tijdwinst', 'sjabloon', 'inwerken'],
+    eigenaar: 'Jeroen Mulder', datum: 'januari 2026',
+  },
+  {
+    id: 'o3', soort: 'oplossing', titel: 'Pictogrammenset dagritme (gratis te hergebruiken)',
+    locatie: 'De Wiekslag (Drachten)',
+    beschrijving: 'Zelfgemaakte set van 120 pictogrammen voor dagritme, eten en activiteiten. Printklaar en geschikt voor tablet.',
+    trefwoorden: ['pictogrammen', 'visueel', 'dagritme', 'dagplanner', 'communicatie', 'structuur'],
+    eigenaar: 'Ruben Smit', datum: 'september 2025',
+  },
+  {
+    id: 'o4', soort: 'oplossing', titel: 'Inwerkboekje voor nieuwe collega’s en stagiairs',
+    locatie: 'Zonnehoek (Veendam)',
+    beschrijving: 'Inwerkprogramma van twee weken met een buddy, vaste vragenlijst en terugkomgesprek. Andere teams namen het al over.',
+    trefwoorden: ['inwerken', 'nieuwe collega', 'stagiair', 'onboarding', 'buddy', 'personeel'],
+    eigenaar: 'Team Zonnehoek', datum: 'mei 2026',
+  },
+  {
+    id: 'o5', soort: 'oplossing', titel: 'Samen koken met buurtbewoners',
+    locatie: 'Dagbesteding De Werkplaats (Hoogezand)',
+    beschrijving: 'Elke donderdag koken deelnemers met buurtbewoners. Beschrijft afspraken over hygiëne, rollen en de kosten.',
+    trefwoorden: ['koken', 'buurt', 'vrijwilligers', 'eten', 'ontmoeting', 'community', 'dagbesteding'],
+    eigenaar: 'Lotte Bakker', datum: 'juni 2026',
+  },
+  {
+    id: 'o6', soort: 'oplossing', titel: 'Valpreventie: nachtverlichting met bewegingssensor',
+    locatie: 'Het Dijkhuis (Groningen)',
+    beschrijving: 'Goedkope sensorlampen bij bed en toilet. Na een half jaar minder valincidenten in de nacht. Met aanschaflijst en ervaringen.',
+    trefwoorden: ['valpreventie', 'vallen', 'nacht', 'verlichting', 'sensor', 'veiligheid', 'slapen'],
+    eigenaar: 'Noor de Jong', datum: 'februari 2026',
+  },
+  {
+    id: 'o7', soort: 'oplossing', titel: 'Flexpool tussen twee locaties',
+    locatie: 'De Linde (Assen)',
+    beschrijving: 'Vijf medewerkers die vaste diensten draaien op twee locaties. Minder inhuur van uitzendkrachten. Inclusief afspraken en valkuilen.',
+    trefwoorden: ['flexpool', 'capaciteit', 'inval', 'personeel', 'rooster', 'inhuur', 'samenwerken'],
+    eigenaar: 'Jeroen Mulder', datum: 'oktober 2025',
+  },
+
+  // ---------- Materiaal dat elders beschikbaar is ----------
+  {
+    id: 'm1', soort: 'materiaal', titel: 'Tillift (mobiel), weinig gebruikt',
+    locatie: 'Buitenplaats Esdal (Emmen)',
+    beschrijving: 'Mobiele tillift met twee tilbanden (maat M en L). Gekeurd in 2026. Kan in bruikleen of definitief over.',
+    trefwoorden: ['tillift', 'tillen', 'hulpmiddelen', 'transfer', 'mobiliteit'],
+    status: 'Beschikbaar', nieuwwaarde: 3200,
+  },
+  {
+    id: 'm2', soort: 'materiaal', titel: 'Drie verzwaringsdekens',
+    locatie: 'Het Dijkhuis (Groningen)',
+    beschrijving: 'Verzwaringsdekens van 6 en 8 kg, met wasbare hoes. Over na het herinrichten van de woongroep.',
+    trefwoorden: ['verzwaringsdeken', 'deken', 'prikkels', 'onrust', 'slapen', 'rust', 'autisme'],
+    status: 'Beschikbaar', nieuwwaarde: 450,
+  },
+  {
+    id: 'm3', soort: 'materiaal', titel: 'Vier tablets met beschermhoes',
+    locatie: 'De Linde (Assen)',
+    beschrijving: 'Tablets uit een afgerond project. Leeg gemaakt en klaar om te gebruiken voor dagplanners of beeldbellen.',
+    trefwoorden: ['tablet', 'ipad', 'dagplanner', 'beeldbellen', 'digitaal', 'pictogrammen'],
+    status: 'Beschikbaar', nieuwwaarde: 1600,
+  },
+  {
+    id: 'm4', soort: 'materiaal', titel: 'Duofiets',
+    locatie: 'Zonnehoek (Veendam)',
+    beschrijving: 'Duofiets met elektrische ondersteuning. Staat vaak stil en kan op vaste dagen worden geleend.',
+    trefwoorden: ['duofiets', 'fiets', 'buiten', 'bewegen', 'activiteiten', 'uitje', 'mobiliteit'],
+    status: 'Op afspraak', nieuwwaarde: 6500,
+  },
+  {
+    id: 'm5', soort: 'materiaal', titel: 'Snoezelmateriaal (lichtslang, bellenzuil)',
+    locatie: 'De Wiekslag (Drachten)',
+    beschrijving: 'Losse snoezelmaterialen die over zijn na een verbouwing. Werkt prima.',
+    trefwoorden: ['snoezelen', 'prikkels', 'zintuigen', 'ontspanning', 'rust', 'prikkelarm'],
+    status: 'Beschikbaar', nieuwwaarde: 900,
+  },
+  {
+    id: 'm6', soort: 'materiaal', titel: 'Hoog-laagbed met valbescherming',
+    locatie: 'Buitenplaats Esdal (Emmen)',
+    beschrijving: 'Elektrisch hoog-laagbed met zijbeschermers. Is opnieuw gereviseerd.',
+    trefwoorden: ['bed', 'hoog-laagbed', 'valpreventie', 'vallen', 'hulpmiddelen', 'slapen'],
+    status: 'Beschikbaar', nieuwwaarde: 2400,
+  },
+  {
+    id: 'm7', soort: 'materiaal', titel: 'Moestuinbakken op hoogte',
+    locatie: 'Dagbesteding De Werkplaats (Hoogezand)',
+    beschrijving: 'Twee verhoogde moestuinbakken die ook vanuit een rolstoel te gebruiken zijn. Ophalen zelf regelen.',
+    trefwoorden: ['moestuin', 'tuin', 'rolstoel', 'buiten', 'activiteiten', 'dagbesteding'],
+    status: 'Beschikbaar', nieuwwaarde: 380,
+  },
+
+  // ---------- Capaciteit (mensen en tijd) ----------
+  {
+    id: 'c1', soort: 'capaciteit', titel: 'Twee begeleiders met ruimte op dinsdagavond',
+    locatie: 'De Linde (Assen)',
+    beschrijving: 'Begeleiders met vaste uren en ervaring in wonen. Ze kunnen de komende zes weken op dinsdagavond bijspringen op een andere locatie.',
+    trefwoorden: ['capaciteit', 'inval', 'avonddienst', 'begeleider', 'personeel', 'rooster', 'medewerkers'],
+    status: 'Tot half december',
+  },
+  {
+    id: 'c2', soort: 'capaciteit', titel: 'Stagiair zoekt extra leerplek (MBO 4)',
+    locatie: 'Zonnehoek (Veendam)',
+    beschrijving: 'Stagiair Persoonlijk Begeleider heeft nog twee dagen per week over en wil graag ervaring opdoen bij dagbesteding.',
+    trefwoorden: ['stagiair', 'stage', 'capaciteit', 'dagbesteding', 'leerplek', 'medewerkers'],
+    status: 'Vanaf januari',
+  },
+  {
+    id: 'c3', soort: 'capaciteit', titel: 'Logeerplek vrij in het weekend',
+    locatie: 'Buitenplaats Esdal (Emmen)',
+    beschrijving: 'Eén logeerkamer is in de oneven weekenden vrij. Geschikt voor tijdelijke opvang of om mantelzorgers te ontlasten.',
+    trefwoorden: ['logeren', 'logeerplek', 'kamer', 'weekend', 'respijt', 'mantelzorg', 'plek'],
+    status: 'Oneven weekenden',
+  },
+  {
+    id: 'c4', soort: 'capaciteit', titel: 'Busje met chauffeur op woensdag',
+    locatie: 'Dagbesteding De Werkplaats (Hoogezand)',
+    beschrijving: 'Rolstoelbus met vrijwillige chauffeur. Staat op woensdagmiddag stil en kan worden ingezet voor uitjes.',
+    trefwoorden: ['vervoer', 'bus', 'busje', 'chauffeur', 'uitje', 'rolstoel', 'activiteiten'],
+    status: 'Woensdagmiddag',
+  },
+
+  // ---------- Community (aanbod in de buurt en netwerken) ----------
+  {
+    id: 'k1', soort: 'community', titel: 'Buurthuis De Schakel: gratis zaalgebruik',
+    locatie: 'Groningen-Oost',
+    beschrijving: 'Het buurthuis biedt overdag gratis een zaal aan voor activiteiten waarbij buurtbewoners en bewoners elkaar ontmoeten.',
+    trefwoorden: ['buurthuis', 'zaal', 'ruimte', 'ontmoeting', 'buurt', 'activiteiten', 'wijk'],
+    contact: 'Via wijkcoördinator',
+  },
+  {
+    id: 'k2', soort: 'community', titel: 'Repair Café Assen',
+    locatie: 'Assen',
+    beschrijving: 'Vrijwilligers repareren elke eerste zaterdag kleine apparaten, fietsen en textiel. Ze staan open voor samenwerking met dagbesteding.',
+    trefwoorden: ['repareren', 'repair', 'fiets', 'vrijwilligers', 'hergebruik', 'duurzaam', 'dagbesteding'],
+    contact: 'Via de website van de buurtvereniging',
+  },
+  {
+    id: 'k3', soort: 'community', titel: 'Wandelclub “Samen op Pad”',
+    locatie: 'Veendam',
+    beschrijving: 'Wekelijkse wandelgroep met maatjes die ook mensen met een beperking meenemen. Ze zoeken nog deelnemers.',
+    trefwoorden: ['wandelen', 'bewegen', 'buiten', 'maatje', 'vrijwilligers', 'eenzaamheid', 'ontmoeting'],
+    contact: 'Via Lotte Bakker (kent de organisatoren)',
+  },
+  {
+    id: 'k4', soort: 'community', titel: 'Voedselbos-initiatief zoekt helpende handen',
+    locatie: 'Emmen',
+    beschrijving: 'Een burgerinitiatief zoekt deelnemers voor eenvoudig tuinwerk. Dat kan een zinvolle werkplek zijn voor dagbesteding.',
+    trefwoorden: ['tuin', 'moestuin', 'buiten', 'werk', 'dagbesteding', 'duurzaam', 'buurt'],
+    contact: 'Via wijkteam Emmen-Zuid',
+  },
+  {
+    id: 'k5', soort: 'community', titel: 'Bibliotheek: Digi-Taalhuis spreekuur',
+    locatie: 'Drachten',
+    beschrijving: 'Gratis hulp bij tablet en telefoon. Medewerkers komen op verzoek ook op locatie een groepje helpen.',
+    trefwoorden: ['digitaal', 'tablet', 'telefoon', 'beeldbellen', 'leren', 'bibliotheek', 'digivaardig'],
+    contact: 'Via bibliotheek Drachten',
+  },
+];
+
+// Open vragen van collega's (vragenbord)
+window.VRAGEN = [
+  {
+    id: 'v1', vraag: 'Wie heeft een goede manier om familie digitaal op de hoogte te houden, zonder extra administratie?',
+    door: 'Team De Wiekslag', locatie: 'De Wiekslag (Drachten)', wanneer: '2 dagen geleden', reacties: 1,
+  },
+  {
+    id: 'v2', vraag: 'We zoeken voor een paar maanden een rolstoel met kantelfunctie. Heeft een andere locatie er nog een staan?',
+    door: 'Team Zonnehoek', locatie: 'Zonnehoek (Veendam)', wanneer: '4 dagen geleden', reacties: 0,
+  },
+  {
+    id: 'v3', vraag: 'Wie wil meedenken over een muziekactiviteit samen met de buurtschool?',
+    door: 'Dagbesteding De Werkplaats', locatie: 'Dagbesteding De Werkplaats (Hoogezand)', wanneer: '1 week geleden', reacties: 3,
+  },
+];
+
+/* "Wat hebben we al?" – prototype. Alles draait in de browser; er gaat niets naar buiten. */
+(() => {
+  'use strict';
+
+  const SOORTEN = window.SOORTEN;
+  const SOORT_KEYS = Object.keys(SOORTEN);
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const euro = (n) => '€ ' + Math.round(n).toLocaleString('nl-NL');
+
+  // ---------- Opslag (alleen in deze browser) ----------
+  const OPSLAG_SLEUTEL = 'whwa-v1';
+  const opslag = {
+    lees(key, fallback) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; } },
+    schrijf(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* geen opslag beschikbaar: prima */ } },
+  };
+  const state = Object.assign({ gedeeld: [], verzoeken: [], vragen: [], geholpen: [] }, opslag.lees(OPSLAG_SLEUTEL, {}));
+  const bewaar = () => opslag.schrijf(OPSLAG_SLEUTEL, state);
+  const alleItems = () => [...state.gedeeld, ...window.ITEMS];
+  const alleVragen = () => [...state.vragen, ...window.VRAGEN];
+
+  // ---------- Zoeken: tekst normaliseren, intentie herkennen, scoren ----------
+  const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+  // Vraagwoorden en vulwoorden: die zeggen iets over de intentie, niet over het onderwerp.
+  const STOP = new Set(norm(`wie wat waar hoe heeft hebben heb is zijn er een de het en of met voor van in op aan al eens nog
+    ervaring ervaringen bedacht beschikbaar andere ander locatie locaties kan kunnen iemand mij ik we wij ons onze jullie
+    dit dat deze die hier daar over te om bij naar ook zoek zoeken zoekt wil willen graag weet goede goed manier
+    iets ergens staan staat liggen hulp nodig vraag vragen meer mee kent mogelijk binnen collega collegas`).split(/\s+/));
+
+  // Synoniemen maken de koppeling ruimer dan letterlijk zoeken.
+  const SYN = {
+    tillift: ['tillen', 'transfer', 'hulpmiddelen'],
+    prikkelarm: ['prikkels', 'rust', 'snoezelen', 'overprikkeling'],
+    onrust: ['prikkels', 'gedrag', 'rust'],
+    autisme: ['prikkels', 'structuur', 'pictogrammen'],
+    rolstoel: ['mobiliteit', 'hulpmiddelen'],
+    bijspringen: ['inval', 'capaciteit'],
+    invallen: ['inval', 'capaciteit'],
+    personeel: ['capaciteit', 'medewerkers', 'inval'],
+    handen: ['capaciteit', 'vrijwilligers'],
+    overdracht: ['dienst', 'checklist'],
+    vallen: ['valpreventie'],
+    dementie: ['geheugen', 'ouderen', 'dagstructuur'],
+    buiten: ['tuin', 'wandelen', 'bewegen', 'moestuin'],
+    buurt: ['wijk', 'community', 'ontmoeting'],
+    vervoer: ['bus', 'busje', 'uitje'],
+    familie: ['communicatie', 'beeldbellen', 'digitaal'],
+    nieuw: ['inwerken'],
+    nieuwe: ['inwerken'],
+    stagiair: ['stage', 'inwerken'],
+    eten: ['voeding', 'koken'],
+    slikken: ['voeding', 'dysfagie'],
+    digitaal: ['tablet', 'beeldbellen'],
+    planning: ['rooster', 'dagplanner'],
+  };
+
+  // Herkende vraagsoorten (de drie voorbeeldvragen uit het idee + capaciteit en community).
+  const INTENTIES = [
+    { soort: 'persoon', re: /\bwie\b|ervaring|expert|deskundig|meedenk|weet iemand|kent iemand/, uitleg: 'iemand met ervaring' },
+    { soort: 'oplossing', re: /bedacht|oplossing|voorbeeld|aanpak|werkwijze|sjabloon|hoe pakken|al eens/, uitleg: 'een bestaande oplossing' },
+    { soort: 'materiaal', re: /beschikbaar|lenen|te leen|spullen|materiaal|hulpmiddel|\bover\b|nog een|staan/, uitleg: 'materiaal dat ergens over is' },
+    { soort: 'capaciteit', re: /capaciteit|bijspring|inval|handen|medewerker|dienst|personeel|plek vrij|logeer|vervoer|\bbus/, uitleg: 'capaciteit of mensen' },
+    { soort: 'community', re: /buurt|wijk|community|vrijwillig|netwerk|gemeente|vereniging|in de omgeving/, uitleg: 'aanbod in de community' },
+  ];
+
+  function termen(vraag) {
+    return norm(vraag).split(/[^a-z0-9-]+/).filter((w) => w.length >= 3 && !STOP.has(w));
+  }
+
+  // Woorden matchen als ze gelijk zijn, de een met de ander begint, of als ze een lange gemeenschappelijke stam hebben
+  // ("inrichten" ~ "inrichting").
+  function lijkt(a, b) {
+    if (a === b) return true;
+    const min = Math.min(a.length, b.length);
+    const max = Math.max(a.length, b.length);
+    // Voorvoegsel telt alleen als het een flink deel van het woord is ("tablet" ~ "tablets", niet "over" ~ "overdracht").
+    if (min >= 4 && min / max >= 0.6 && (a.startsWith(b) || b.startsWith(a))) return true;
+    let i = 0; while (i < min && a[i] === b[i]) i++;
+    return i >= 6;
+  }
+
+  function woordenVan(tekst) { return norm(tekst).split(/[^a-z0-9-]+/).filter(Boolean); }
+
+  function zoek(vraag) {
+    const basis = termen(vraag);
+    const uitgebreid = new Map(); // term -> gewicht
+    basis.forEach((t) => {
+      uitgebreid.set(t, 1);
+      Object.entries(SYN).forEach(([k, lijst]) => {
+        if (lijkt(t, k)) lijst.forEach((s) => { if (!uitgebreid.has(s)) uitgebreid.set(s, 0.6); });
+      });
+    });
+    const n = norm(vraag);
+    const intenties = INTENTIES.filter((i) => i.re.test(n));
+    const intentSoorten = new Set(intenties.map((i) => i.soort));
+
+    const resultaten = [];
+    alleItems().forEach((item) => {
+      const velden = [
+        [woordenVan(item.titel), 3],
+        [item.trefwoorden.flatMap(woordenVan), 2.5],
+        [woordenVan(item.sub || ''), 1.5],
+        [woordenVan(item.beschrijving), 1],
+      ];
+      let score = 0;
+      const geraakt = new Set();
+      uitgebreid.forEach((gewicht, term) => {
+        let beste = 0;
+        velden.forEach(([woorden, w]) => { if (woorden.some((x) => lijkt(term, x))) beste = Math.max(beste, w); });
+        if (beste) { score += beste * gewicht; geraakt.add(term); }
+      });
+      if (score > 0) {
+        if (intentSoorten.has(item.soort)) score *= 1.6;
+        resultaten.push({ item, score, geraakt: [...geraakt] });
+      }
+    });
+    resultaten.sort((a, b) => b.score - a.score);
+    // Houd alleen resultaten die redelijk in de buurt komen van de beste match.
+    const top = resultaten[0]?.score || 0;
+    return { resultaten: resultaten.filter((r) => r.score >= top * 0.25), intenties };
+  }
+
+  // ---------- Weergave van views ----------
+  function toonView(naam, { focus = true } = {}) {
+    $$('[data-section]').forEach((s) => { s.hidden = s.dataset.section !== naam; });
+    $$('.tab').forEach((t) => {
+      if (t.dataset.view === naam) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    if (naam === 'vragenbord') renderVragen();
+    if (naam === 'verzoeken') renderVerzoeken();
+    if (naam === 'zoeken') renderStats();
+    if (focus) $(`[data-section="${naam}"] h1`).focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  $$('[data-section] h1').forEach((h) => h.setAttribute('tabindex', '-1'));
+  $$('.tab').forEach((t) => t.addEventListener('click', () => toonView(t.dataset.view)));
+
+  // ---------- Kaarten ----------
+  function kaartHTML(item, { waarom } = {}) {
+    const s = SOORTEN[item.soort];
+    const meta = [];
+    meta.push(`<p class="meta"><strong>Locatie:</strong> ${esc(item.locatie)}</p>`);
+    if (item.beschikbaar) meta.push(`<p class="meta"><strong>Beschikbaar:</strong> ${esc(item.beschikbaar)}</p>`);
+    if (item.eigenaar) meta.push(`<p class="meta"><strong>Bedacht door:</strong> ${esc(item.eigenaar)} &middot; ${esc(item.datum)}</p>`);
+    if (item.contact) meta.push(`<p class="meta"><strong>Contact:</strong> ${esc(item.contact)}</p>`);
+    if (item.nieuwwaarde) meta.push(`<p class="meta"><strong>Nieuw kost dit ongeveer:</strong> ${euro(item.nieuwwaarde)}</p>`);
+    const aangevraagd = state.verzoeken.some((v) => v.itemId === item.id);
+    return `
+      <li class="kaart" data-soort="${item.soort}">
+        <span class="soort soort-${item.soort}">${esc(s.label)}</span>
+        <h3>${esc(item.titel)}</h3>
+        ${item.sub ? `<p class="sub">${esc(item.sub)}</p>` : ''}
+        <p class="beschr">${esc(item.beschrijving)}</p>
+        ${meta.join('')}
+        ${waarom && waarom.length ? `<p class="waarom">Past bij: ${waarom.map(esc).join(', ')}</p>` : ''}
+        <div class="kaart-voet">
+          ${item.status ? `<span class="status">${esc(item.status)}</span>` : ''}
+          ${item.nieuw ? '<span class="nieuw-badge">Net gedeeld</span>' : ''}
+          ${aangevraagd
+            ? '<span class="status">Verzoek verstuurd</span>'
+            : `<button type="button" class="btn btn-primary btn-klein" data-verzoek="${esc(item.id)}">${esc(s.actie)}<span class="sr-only">: ${esc(item.titel)}</span></button>`}
+        </div>
+      </li>`;
+  }
+
+  // ---------- Vraag stellen ----------
+  let laatste = { vraag: '', filter: 'alle' };
+  const resultatenEl = $('#resultaten');
+
+  function voerZoekUit(vraag, filter = 'alle') {
+    laatste = { vraag, filter };
+    const { resultaten, intenties } = zoek(vraag);
+    $('#overzicht').hidden = true;
+
+    if (!resultaten.length) {
+      resultatenEl.innerHTML = `
+        <div class="leeg">
+          <h2>We vonden nog niets bij &ldquo;${esc(vraag)}&rdquo;</h2>
+          <p>Misschien heeft iemand het wel, maar is het nog niet gedeeld. Zet je vraag op het vragenbord, dan kunnen collega&rsquo;s op alle locaties reageren.</p>
+          <button type="button" class="btn btn-primary" id="naar-bord">Zet mijn vraag op het vragenbord</button>
+        </div>`;
+      $('#naar-bord').addEventListener('click', () => {
+        state.vragen.unshift({ id: 'u' + Date.now(), vraag, door: 'Jij', locatie: 'Jouw locatie', wanneer: 'zojuist', reacties: 0, eigen: true });
+        bewaar();
+        toast('Je vraag staat op het vragenbord.');
+        toonView('vragenbord');
+      });
+      return;
+    }
+
+    const perSoort = Object.fromEntries(SOORT_KEYS.map((k) => [k, resultaten.filter((r) => r.item.soort === k).length]));
+    const zichtbaar = filter === 'alle' ? resultaten : resultaten.filter((r) => r.item.soort === filter);
+    const uitleg = intenties.length
+      ? `We lezen je vraag als: je zoekt <strong>${intenties.map((i) => esc(i.uitleg)).join('</strong> of <strong>')}</strong>. Die staan bovenaan.`
+      : 'We zochten in alle soorten.';
+
+    resultatenEl.innerHTML = `
+      <div class="interpretatie">
+        <h2 class="sr-only">Resultaten</h2>
+        <p>${resultaten.length} ${resultaten.length === 1 ? 'koppeling' : 'koppelingen'} gevonden voor &ldquo;${esc(vraag)}&rdquo;. ${uitleg}</p>
+        <div class="filters" role="group" aria-label="Toon alleen">
+          <button type="button" class="filter" data-filter="alle" aria-pressed="${filter === 'alle'}">Alles (${resultaten.length})</button>
+          ${SOORT_KEYS.filter((k) => perSoort[k]).map((k) =>
+            `<button type="button" class="filter" data-filter="${k}" aria-pressed="${filter === k}">${esc(SOORTEN[k].meervoud)} (${perSoort[k]})</button>`).join('')}
+        </div>
+      </div>
+      <ul class="kaarten">${zichtbaar.map((r) => kaartHTML(r.item, { waarom: r.geraakt })).join('')}</ul>`;
+  }
+
+  resultatenEl.addEventListener('click', (e) => {
+    const f = e.target.closest('[data-filter]');
+    if (f) {
+      voerZoekUit(laatste.vraag, f.dataset.filter);
+      $(`[data-filter="${f.dataset.filter}"]`, resultatenEl)?.focus();
+    }
+  });
+
+  $('#zoekform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const vraag = $('#vraag').value.trim();
+    if (!vraag) { $('#vraag').focus(); return; }
+    voerZoekUit(vraag);
+  });
+  $$('[data-vb]').forEach((b) => b.addEventListener('click', () => {
+    $('#vraag').value = b.dataset.vb;
+    voerZoekUit(b.dataset.vb);
+  }));
+
+  // ---------- Overzicht/effect ----------
+  function renderStats() {
+    const materiaalVerzoeken = state.verzoeken.filter((v) => v.nieuwwaarde);
+    const voorkomen = 18450 + materiaalVerzoeken.reduce((s, v) => s + v.nieuwwaarde, 0);
+    const stats = [
+      [alleItems().length, 'dingen gedeeld door collega’s'],
+      [47 + state.verzoeken.length, 'verbindingen gelegd deze maand'],
+      [euro(voorkomen), 'inkoop voorkomen door hergebruik (geschat)'],
+      [window.LOCATIES.length, 'locaties doen mee'],
+    ];
+    $('#stats').innerHTML = stats.map(([g, l]) => `<li><span class="getal">${esc(g)}</span><span class="label">${esc(l)}</span></li>`).join('');
+    $('#overzicht').hidden = !!laatste.vraag;
+  }
+
+  // ---------- Verzoek sturen ----------
+  const dialog = $('#verzoek-dialog');
+  let huidigItem = null;
+  const STANDAARD_BERICHT = {
+    persoon: 'Hoi, ik zag dat je ervaring hebt hiermee. Heb je binnenkort een halfuurtje om mee te denken?',
+    oplossing: 'Hoi, wij willen dit ook proberen. Kun je kort vertellen hoe jullie het hebben aangepakt?',
+    materiaal: 'Hoi, wij kunnen dit goed gebruiken. Is het nog beschikbaar en hoe kunnen we het ophalen?',
+    capaciteit: 'Hoi, wij zitten krap. Kunnen we kijken of dit bij ons past?',
+    community: 'Hoi, wij willen graag in contact komen. Wie is het aanspreekpunt?',
+  };
+
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-verzoek]');
+    if (!b) return;
+    huidigItem = alleItems().find((i) => i.id === b.dataset.verzoek);
+    if (!huidigItem) return;
+    $('#vd-titel').textContent = SOORTEN[huidigItem.soort].actie;
+    $('#vd-over').textContent = `${huidigItem.titel} – ${huidigItem.locatie}`;
+    $('#vd-bericht').value = STANDAARD_BERICHT[huidigItem.soort];
+    dialog.showModal();
+    $('#vd-bericht').focus();
+  });
+  $('#vd-annuleer').addEventListener('click', () => dialog.close('annuleer'));
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'ok' && huidigItem) {
+      state.verzoeken.unshift({
+        id: 'r' + Date.now(), itemId: huidigItem.id, titel: huidigItem.titel, soort: huidigItem.soort,
+        locatie: huidigItem.locatie, bericht: $('#vd-bericht').value.trim(), datum: new Date().toLocaleDateString('nl-NL'),
+        nieuwwaarde: huidigItem.soort === 'materiaal' ? huidigItem.nieuwwaarde || 0 : 0,
+      });
+      bewaar();
+      updateTeller();
+      toast(huidigItem.nieuwwaarde
+        ? `Verzoek verstuurd (fictief). Zo voorkom je mogelijk ${euro(huidigItem.nieuwwaarde)} aan inkoop.`
+        : 'Verzoek verstuurd (fictief). Je vindt het onder “Mijn verzoeken”.');
+      if (laatste.vraag) voerZoekUit(laatste.vraag, laatste.filter);
+    }
+    dialog.returnValue = '';
+    huidigItem = null;
+  });
+
+  function updateTeller() { $('#verzoek-count').textContent = state.verzoeken.length; }
+
+  function renderVerzoeken() {
+    const el = $('#verzoekenlijst');
+    if (!state.verzoeken.length) {
+      el.innerHTML = '<li class="leeg"><p>Je hebt nog geen verzoeken. Stel een vraag en kies bij een resultaat de knop om contact te zoeken.</p></li>';
+      return;
+    }
+    el.innerHTML = state.verzoeken.map((v) => `
+      <li class="kaart" data-soort="${esc(v.soort)}">
+        <span class="soort soort-${esc(v.soort)}">${esc(SOORTEN[v.soort].label)}</span>
+        <h3>${esc(v.titel)}</h3>
+        <p class="meta"><strong>Locatie:</strong> ${esc(v.locatie)} &middot; <strong>Verstuurd:</strong> ${esc(v.datum)}</p>
+        <p class="beschr">&ldquo;${esc(v.bericht)}&rdquo;</p>
+        <div class="kaart-voet"><span class="status">Wacht op reactie</span></div>
+      </li>`).join('');
+  }
+
+  // ---------- Iets delen ----------
+  $('#soortkeuze').innerHTML = SOORT_KEYS.map((k, i) =>
+    `<label><input type="radio" name="d-soort" value="${k}" ${i === 2 ? 'checked' : ''}> ${esc(k === 'persoon' ? 'Mijn kennis of ervaring' : SOORTEN[k].label)}</label>`).join('');
+  $('#d-locatie').innerHTML = window.LOCATIES.map((l) => `<option>${esc(l)}</option>`).join('');
+
+  // Eenvoudige privacy-check: lijkt de tekst op een BSN of geboortedatum?
+  const PRIVACY = /\b\d{9}\b|\b\d{1,2}[-/.]\d{1,2}[-/.](19|20)?\d{2}\b|\bbsn\b|geboortedatum/i;
+
+  $('#deelform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const titel = $('#d-titel'); const beschr = $('#d-beschrijving'); const fout = $('#deel-fout');
+    [titel, beschr].forEach((v) => v.removeAttribute('aria-invalid'));
+    fout.textContent = '';
+    const leeg = [titel, beschr].filter((v) => !v.value.trim());
+    if (leeg.length) {
+      leeg.forEach((v) => v.setAttribute('aria-invalid', 'true'));
+      fout.textContent = 'Vul een titel en een beschrijving in.';
+      leeg[0].focus();
+      return;
+    }
+    if (PRIVACY.test(titel.value + ' ' + beschr.value)) {
+      beschr.setAttribute('aria-invalid', 'true');
+      fout.textContent = 'Er lijkt een BSN of geboortedatum in je tekst te staan. Haal die weg. Hier horen geen cliëntgegevens.';
+      beschr.focus();
+      return;
+    }
+    const soort = $('input[name="d-soort"]:checked').value;
+    const item = {
+      id: 'g' + Date.now(), soort, titel: titel.value.trim(), beschrijving: beschr.value.trim(),
+      locatie: $('#d-locatie').value, nieuw: true,
+      trefwoorden: $('#d-trefwoorden').value.split(',').map((s) => s.trim()).filter(Boolean),
+      sub: soort === 'persoon' ? 'Gedeeld door jou' : undefined,
+      status: soort === 'materiaal' ? 'Beschikbaar' : undefined,
+    };
+    state.gedeeld.unshift(item);
+    bewaar();
+    e.target.reset();
+    $('input[name="d-soort"][value="materiaal"]').checked = true;
+    const bev = $('#deel-bevestiging');
+    bev.innerHTML = `
+      <div class="kaart bevestiging">
+        <h2>Bedankt, het is gedeeld</h2>
+        <p>&ldquo;${esc(item.titel)}&rdquo; is nu vindbaar voor collega&rsquo;s op alle locaties.</p>
+        <button type="button" class="btn btn-ghost" id="bekijk-gedeeld">Bekijk hoe een collega het vindt</button>
+      </div>`;
+    $('#bekijk-gedeeld').addEventListener('click', () => {
+      toonView('zoeken', { focus: false });
+      $('#vraag').value = item.titel;
+      voerZoekUit(item.titel);
+      $('#vraag').focus();
+    });
+    bev.querySelector('h2').setAttribute('tabindex', '-1');
+    bev.querySelector('h2').focus();
+  });
+
+  // ---------- Vragenbord ----------
+  function renderVragen() {
+    $('#vragenlijst').innerHTML = alleVragen().map((v) => {
+      const geholpen = state.geholpen.includes(v.id);
+      const reacties = v.reacties + (geholpen ? 1 : 0);
+      return `
+      <li class="kaart">
+        <h3>${esc(v.vraag)}</h3>
+        <p class="meta">${esc(v.door)} &middot; ${esc(v.locatie)} &middot; ${esc(v.wanneer)} &middot; ${reacties} ${reacties === 1 ? 'reactie' : 'reacties'}</p>
+        <div class="kaart-voet">
+          <button type="button" class="btn btn-ghost btn-klein" data-zoekmee="${esc(v.id)}">Zoek in wat we al hebben</button>
+          ${v.eigen ? '<span class="status">Jouw vraag</span>'
+            : geholpen ? '<span class="status">Je hebt hulp aangeboden</span>'
+            : `<button type="button" class="btn btn-primary btn-klein" data-help="${esc(v.id)}">Ik kan helpen</button>`}
+        </div>
+      </li>`;
+    }).join('');
+  }
+  $('#vragenlijst').addEventListener('click', (e) => {
+    const h = e.target.closest('[data-help]');
+    if (h) {
+      state.geholpen.push(h.dataset.help); bewaar(); renderVragen();
+      toast('Bedankt! De vraagsteller krijgt een seintje (fictief).');
+      return;
+    }
+    const z = e.target.closest('[data-zoekmee]');
+    if (z) {
+      const v = alleVragen().find((x) => x.id === z.dataset.zoekmee);
+      toonView('zoeken', { focus: false });
+      $('#vraag').value = v.vraag;
+      voerZoekUit(v.vraag);
+      $('#vraag').focus();
+    }
+  });
+
+  // ---------- Melding ----------
+  let toastTimer;
+  function toast(tekst) {
+    const t = $('#toast');
+    t.textContent = tekst;
+    t.classList.add('zichtbaar');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('zichtbaar'), 4500);
+  }
+
+  // ---------- Rondleiding ----------
+  const TOUR = [
+    {
+      titel: 'Welkom bij “Wat hebben we al?”',
+      tekst: 'Binnen Cosis is al veel kennis, ervaring en materiaal aanwezig. Deze app helpt je dat te vinden, zodat je niets opnieuw hoeft te bedenken of te kopen. In drie stappen zie je hoe het werkt.',
+      voor: () => { toonView('zoeken', { focus: false }); },
+    },
+    {
+      doel: '#zoekform',
+      titel: '1. Stel één eenvoudige vraag',
+      tekst: 'Typ je vraag zoals je hem aan een collega stelt, bijvoorbeeld “Wie heeft hier ervaring mee?” of “Heeft een andere locatie dit nog?”. Je hoeft niet te kiezen waar je zoekt.',
+      voor: () => { toonView('zoeken', { focus: false }); },
+    },
+    {
+      doel: '#resultaten',
+      titel: '2. Word gekoppeld en vraag het direct aan',
+      tekst: 'De app zoekt tegelijk bij collega’s, oplossingen, materiaal, capaciteit en de community. Bovenaan zie je hoe je vraag is gelezen, en bij elk resultaat waarom het past. Met één knop vraag je iets aan. Bij materiaal zie je ook hoeveel inkoop je ermee voorkomt.',
+      voor: () => {
+        toonView('zoeken', { focus: false });
+        const v = 'Heeft een andere locatie nog een tillift beschikbaar?';
+        $('#vraag').value = v; voerZoekUit(v);
+      },
+    },
+    {
+      doel: '#deelform',
+      titel: '3. Deel wat jouw team al heeft',
+      tekst: 'Is er iets over, zoals spullen, tijd of een goede werkwijze? Zet het er in een minuut in. Het is meteen vindbaar voor alle locaties. Staat je vraag er nog niet tussen? Zet hem dan op het Vragenbord.',
+      voor: () => { toonView('delen', { focus: false }); },
+    },
+  ];
+  let tourStap = 0;
+  let tourTerugFocus = null;
+  const tourEl = $('#tour');
+  const pop = $('#tour-pop');
+  const hl = $('#tour-highlight');
+
+  function plaatsTour() {
+    const stap = TOUR[tourStap];
+    const doel = stap.doel && $(stap.doel);
+    const vw = window.innerWidth; const vh = window.innerHeight;
+    if (!doel) {
+      hl.classList.add('geen');
+      hl.removeAttribute('style');
+      pop.style.left = Math.max(16, (vw - pop.offsetWidth) / 2) + 'px';
+      pop.style.top = Math.max(16, (vh - pop.offsetHeight) / 2) + 'px';
+      return;
+    }
+    hl.classList.remove('geen');
+    const r = doel.getBoundingClientRect();
+    const pad = 8;
+    const top = Math.max(8, r.top - pad);
+    const bottom = Math.min(vh - 8, r.bottom + pad);
+    Object.assign(hl.style, { left: r.left - pad + 'px', top: top + 'px', width: r.width + pad * 2 + 'px', height: Math.max(0, bottom - top) + 'px' });
+
+    const ph = pop.offsetHeight; const pw = pop.offsetWidth;
+    let pt;
+    if (bottom + 12 + ph < vh) pt = bottom + 12;
+    else if (top - 12 - ph > 0) pt = top - 12 - ph;
+    else pt = vh - ph - 16; // over het doel heen, onderaan
+    pop.style.top = Math.max(16, pt) + 'px';
+    pop.style.left = Math.min(Math.max(16, r.left), vw - pw - 16) + 'px';
+  }
+
+  function toonTourStap(i) {
+    tourStap = i;
+    const stap = TOUR[i];
+    stap.voor?.();
+    $('#tour-stap').textContent = i === 0 ? 'Rondleiding' : `Stap ${i} van ${TOUR.length - 1}`;
+    $('#tour-titel').textContent = stap.titel;
+    $('#tour-tekst').textContent = stap.tekst;
+    $('#tour-terug').hidden = i === 0;
+    $('#tour-verder').textContent = i === TOUR.length - 1 ? 'Aan de slag' : i === 0 ? 'Start' : 'Volgende';
+    const doel = stap.doel && $(stap.doel);
+    if (doel) {
+      // Zet het doel bovenin beeld, zodat er ruimte overblijft voor de uitleg.
+      const y = doel.getBoundingClientRect().top + window.scrollY - $('.top').offsetHeight - 16;
+      window.scrollTo(0, Math.max(0, y));
+    }
+    requestAnimationFrame(() => { plaatsTour(); pop.focus(); });
+  }
+
+  function startTour() {
+    tourTerugFocus = document.activeElement;
+    tourEl.hidden = false;
+    document.body.style.overflow = 'hidden';
+    toonTourStap(0);
+  }
+  function stopTour({ naarZoeken = true } = {}) {
+    tourEl.hidden = true;
+    document.body.style.overflow = '';
+    opslag.schrijf('whwa-tour-gezien', true);
+    if (naarZoeken) {
+      toonView('zoeken', { focus: false });
+      $('#vraag').value = ''; laatste = { vraag: '', filter: 'alle' };
+      resultatenEl.innerHTML = ''; renderStats();
+      $('#vraag').focus();
+    } else {
+      tourTerugFocus?.focus?.();
+    }
+  }
+
+  $('#start-tour').addEventListener('click', startTour);
+  $('#tour-verder').addEventListener('click', () => {
+    if (tourStap < TOUR.length - 1) toonTourStap(tourStap + 1);
+    else stopTour();
+  });
+  $('#tour-terug').addEventListener('click', () => toonTourStap(Math.max(0, tourStap - 1)));
+  $('#tour-sluit').addEventListener('click', () => stopTour());
+  tourEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); stopTour(); return; }
+    if (e.key === 'Tab') { // focus binnen de rondleiding houden
+      const knoppen = $$('button:not([hidden])', pop);
+      const eerste = knoppen[0]; const laatsteKnop = knoppen[knoppen.length - 1];
+      if (e.shiftKey && (document.activeElement === eerste || document.activeElement === pop)) { e.preventDefault(); laatsteKnop.focus(); }
+      else if (!e.shiftKey && document.activeElement === laatsteKnop) { e.preventDefault(); eerste.focus(); }
+    }
+  });
+  window.addEventListener('resize', () => { if (!tourEl.hidden) plaatsTour(); });
+
+  // ---------- Start ----------
+  updateTeller();
+  renderStats();
+  if (!opslag.lees('whwa-tour-gezien', false)) setTimeout(startTour, 400);
+})();
+
+  </script>
+</body>
+</html>

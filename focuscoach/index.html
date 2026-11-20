@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focuscoach (demo)</title>
+  <meta name="description" content="Prototype: plannen, prioriteren en afmaken met een coach die meekijkt.">
+  <style>
+:root {
+  --bg: #f6f4ef;
+  --vlak: #ffffff;
+  --vlak-2: #f0eee8;
+  --rand: #dcd8cf;
+  --tekst: #22262a;
+  --tekst-2: #575d63;
+  --accent: #1f6f6b;
+  --accent-tekst: #ffffff;
+  --accent-zacht: #e2efed;
+  --warm: #9a5b13;
+  --warm-zacht: #fbefdf;
+  --rood: #a33a2f;
+  --rood-zacht: #f8e5e2;
+  --groen: #2f6b3a;
+  --groen-zacht: #e4f0e4;
+  --focusring: #1b5fbf;
+  --schaduw: 0 1px 2px rgba(30, 30, 30, .06), 0 4px 16px rgba(30, 30, 30, .05);
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171a1c;
+    --vlak: #202427;
+    --vlak-2: #272c30;
+    --rand: #3a4045;
+    --tekst: #e9eaea;
+    --tekst-2: #a9b0b5;
+    --accent: #6cc3bc;
+    --accent-tekst: #0e2422;
+    --accent-zacht: #1f3634;
+    --warm: #f0b56a;
+    --warm-zacht: #3a2d1b;
+    --rood: #f19a8f;
+    --rood-zacht: #3d2422;
+    --groen: #8fd19a;
+    --groen-zacht: #1f3324;
+    --focusring: #8ab8ff;
+    --schaduw: none;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tekst);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+h1, h2, h3 { line-height: 1.25; margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focusring); outline-offset: 2px; border-radius: 6px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skiplink { position: absolute; left: -9999px; top: 8px; background: var(--vlak); padding: 8px 12px; z-index: 50; }
+.skiplink:focus { left: 16px; }
+
+/* Kop */
+.kop {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 18px max(16px, 3vw) 10px;
+}
+.kop-merk { display: flex; align-items: center; gap: 12px; }
+.logo {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: var(--accent); color: var(--accent-tekst); font-size: 24px;
+}
+h1 { font-size: 1.4rem; }
+.kop-sub { margin: 0; color: var(--tekst-2); font-size: .95rem; }
+.kop-acties { display: flex; gap: 8px; flex-wrap: wrap; }
+.prototype-band {
+  margin: 0 max(16px, 3vw) 12px; padding: 8px 12px; border-radius: 10px;
+  background: var(--vlak-2); color: var(--tekst-2); font-size: .9rem;
+}
+
+/* Raster */
+.raster {
+  display: grid; gap: 16px; padding: 0 max(16px, 3vw) 40px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+}
+@media (max-width: 1100px) { .raster { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .paneel-coach { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .raster { grid-template-columns: minmax(0, 1fr); } }
+
+.paneel {
+  background: var(--vlak); border: 1px solid var(--rand); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--schaduw); min-width: 0;
+}
+.paneel-kop { margin-bottom: 12px; }
+.paneel h2 { font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+.stapnr {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--accent-zacht); color: var(--accent); font-size: .85rem; font-weight: 700;
+}
+.paneel-uitleg { margin: 6px 0 0; color: var(--tekst-2); font-size: .93rem; }
+.lijstkop { font-size: .95rem; margin: 18px 0 8px; color: var(--tekst-2); font-weight: 600; }
+.teller { font-weight: 400; }
+
+/* Knoppen */
+.knop {
+  border: 1px solid var(--rand); background: var(--vlak); border-radius: 10px;
+  padding: 8px 14px; min-height: 40px; cursor: pointer; font-weight: 500;
+}
+.knop:hover { background: var(--vlak-2); }
+.knop-primair { background: var(--accent); color: var(--accent-tekst); border-color: var(--accent); }
+.knop-primair:hover { background: var(--accent); filter: brightness(1.08); }
+.knop-zacht { background: transparent; }
+.knop-klein { padding: 4px 10px; min-height: 34px; font-size: .9rem; }
+.knop:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Taken */
+.takenlijst { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.leeg { color: var(--tekst-2); font-style: italic; padding: 6px 2px; }
+.taak {
+  border: 1px solid var(--rand); border-radius: 12px; padding: 12px 14px; background: var(--vlak);
+  border-left: 5px solid var(--rand);
+}
+.taak.imp-3 { border-left-color: var(--accent); }
+.taak.imp-2 { border-left-color: #8fb3ae; }
+.taak.is-focus { background: var(--accent-zacht); }
+.taak-boven { display: flex; gap: 10px; align-items: baseline; }
+.taak-plek { font-weight: 700; color: var(--accent); min-width: 1.6em; }
+.taak-titel { font-weight: 600; flex: 1; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.chip { font-size: .8rem; padding: 2px 8px; border-radius: 999px; background: var(--vlak-2); color: var(--tekst-2); }
+.chip-hoog { background: var(--accent-zacht); color: var(--accent); }
+.chip-urgent { background: var(--warm-zacht); color: var(--warm); }
+.chip-verlopen { background: var(--rood-zacht); color: var(--rood); }
+.voortgang { height: 6px; border-radius: 3px; background: var(--vlak-2); margin-top: 10px; overflow: hidden; }
+.voortgang > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.taak details { margin-top: 8px; font-size: .93rem; }
+.taak summary { cursor: pointer; color: var(--tekst-2); }
+.stappen { list-style: none; padding: 6px 0 0; margin: 0; display: grid; gap: 4px; }
+.stappen label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.stappen input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.stap-klaar { color: var(--tekst-2); text-decoration: line-through; }
+.stap-form { display: flex; gap: 6px; margin-top: 6px; }
+.stap-form input { flex: 1; min-width: 0; }
+.waarom { margin: 6px 0 0; padding-left: 18px; color: var(--tekst-2); }
+.taak-acties { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+/* Formulieren */
+input:not([type=radio]):not([type=checkbox]), select {
+  border: 1px solid var(--rand); border-radius: 8px; padding: 8px 10px; background: var(--vlak); min-height: 40px; width: 100%;
+}
+.formulier { display: grid; gap: 6px; margin-top: 10px; }
+.formulier label { font-size: .9rem; color: var(--tekst-2); }
+.form-rij { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 6px; }
+@media (max-width: 420px) { .form-rij { grid-template-columns: 1fr; } }
+.nieuw, .afgerond { margin-top: 18px; border-top: 1px solid var(--rand); padding-top: 12px; }
+.nieuw > summary, .afgerond > summary { cursor: pointer; font-weight: 600; }
+.afgerond-lijst { color: var(--tekst-2); padding-left: 20px; }
+
+/* Focus */
+.focus-kaart { border-radius: 12px; background: var(--vlak-2); padding: 16px; }
+.focus-taak { font-weight: 600; font-size: 1.05rem; margin: 0 0 4px; }
+.focus-stap { margin: 0 0 12px; color: var(--tekst-2); }
+.focus-stap strong { color: var(--tekst); }
+.klok {
+  font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 7vw, 3.6rem); font-weight: 600;
+  text-align: center; margin: 6px 0 4px; letter-spacing: .02em;
+}
+.klok-ring { height: 8px; background: var(--rand); border-radius: 4px; overflow: hidden; margin-bottom: 14px; }
+.klok-ring > span { display: block; height: 100%; background: var(--accent); transition: width 1s linear; }
+.duur-keuze { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; border: 0; padding: 0; }
+.duur-keuze legend { font-size: .9rem; color: var(--tekst-2); margin-bottom: 6px; }
+.duur-keuze label { border: 1px solid var(--rand); border-radius: 999px; padding: 4px 12px; cursor: pointer; background: var(--vlak); }
+.duur-keuze label:has(input:checked) { background: var(--accent); color: var(--accent-tekst); border-color: var(--accent); }
+.duur-keuze input { position: absolute; opacity: 0; }
+.duur-keuze label:has(input:focus-visible) { outline: 3px solid var(--focusring); outline-offset: 2px; }
+.focus-knoppen { display: flex; flex-wrap: wrap; gap: 8px; }
+.focus-leeg { color: var(--tekst-2); }
+
+.parkeer { margin-top: 20px; }
+.parkeer-form { display: flex; gap: 6px; }
+.parkeer-form input { flex: 1; min-width: 0; }
+.parkeer-lijst { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; }
+.parkeer-lijst li {
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  background: var(--vlak-2); border-radius: 10px; padding: 6px 6px 6px 12px; font-size: .93rem;
+}
+.parkeer-lijst li span { overflow-wrap: anywhere; }
+.parkeer-lijst .knoppen { display: flex; gap: 4px; flex-shrink: 0; }
+
+/* Coach */
+.advies { border-radius: 12px; padding: 16px; background: var(--accent-zacht); }
+.advies.soort-corrigeer { background: var(--warm-zacht); }
+.advies.soort-stimuleer { background: var(--groen-zacht); }
+.advies-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--tekst-2); margin: 0 0 4px; }
+.advies-tekst { margin: 0 0 12px; font-size: 1.02rem; }
+.advies-waarom { margin: 0 0 12px; font-size: .9rem; color: var(--tekst-2); }
+.ook { margin-top: 12px; }
+.ook summary { cursor: pointer; color: var(--tekst-2); font-size: .93rem; }
+.ook ul { padding-left: 18px; margin: 8px 0 0; font-size: .93rem; }
+.ook li { margin-bottom: 6px; }
+.stijl { border: 1px solid var(--rand); border-radius: 10px; margin: 16px 0; padding: 8px 12px 10px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.stijl legend { font-size: .9rem; color: var(--tekst-2); padding: 0 4px; }
+.stijl label { display: flex; gap: 6px; align-items: center; cursor: pointer; min-height: 32px; }
+.stijl input { accent-color: var(--accent); width: 18px; height: 18px; }
+.dagstand { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.stand { background: var(--vlak-2); border-radius: 10px; padding: 8px; text-align: center; }
+.stand b { display: block; font-size: 1.3rem; }
+.stand span { font-size: .8rem; color: var(--tekst-2); }
+.logboek { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-height: 340px; overflow: auto; }
+.logboek li { font-size: .92rem; border-left: 3px solid var(--rand); padding: 2px 0 2px 10px; }
+.logboek li.soort-stimuleer { border-left-color: var(--groen); }
+.logboek li.soort-corrigeer { border-left-color: var(--warm); }
+.logboek time { display: block; font-size: .78rem; color: var(--tekst-2); }
+
+/* Dialogen */
+dialog {
+  border: 1px solid var(--rand); border-radius: 16px; padding: 20px; max-width: min(460px, calc(100vw - 32px));
+  background: var(--vlak); color: var(--tekst); box-shadow: 0 10px 40px rgba(0,0,0,.25);
+}
+dialog::backdrop { background: rgba(20, 24, 26, .45); }
+dialog h2 { font-size: 1.15rem; margin-bottom: 8px; }
+.dlg-knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+/* Rondleiding */
+.tour { position: fixed; inset: 0; z-index: 100; }
+.tour-spot {
+  position: fixed; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 4px var(--accent), 0 0 0 9999px rgba(20, 24, 26, .55);
+  transition: all .3s ease;
+}
+.tour-kaart {
+  position: fixed; width: min(380px, calc(100vw - 32px)); background: var(--vlak); color: var(--tekst);
+  border-radius: 16px; padding: 18px; box-shadow: 0 10px 40px rgba(0,0,0,.3); transition: top .3s, left .3s;
+}
+.tour-kaart h2 { font-size: 1.15rem; margin-bottom: 6px; }
+.tour-kaart p { margin: 0 0 8px; }
+.tour-stap { font-size: .8rem; color: var(--tekst-2); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.tour-knoppen { display: flex; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.tour-rechts { display: flex; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Demo-omgeving: toegevoegd voor het delen met externen */
+.demo-balk{background:#1d7296;color:#fff;font:600 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:10px 16px;text-align:center}
+.demo-balk b{background:#fff;color:#1d7296;border-radius:999px;padding:1px 10px;margin-right:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.demo-balk span{font-weight:400}
+.demo-voet{max-width:960px;margin:0 auto;padding:20px 16px 40px;font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#6e777e;text-align:center}
+@media (prefers-color-scheme: dark){.demo-voet{color:#a9b0b5}}
+
+  </style>
+</head>
+<body>
+  <div class="demo-balk" role="note"><b>Demo-omgeving</b>Gebouwd door AI in 6 minuten en 47 seconden, met verzonnen gegevens. <span>Vul geen echte gegevens in. Wat je invult, blijft alleen in je eigen browser.</span> <a href="../" style="color:#fff;margin-left:8px;white-space:nowrap">Naar het overzicht</a></div>
+<a class="skiplink" href="#hoofd">Naar de inhoud</a>
+
+  <header class="kop">
+    <div class="kop-merk">
+      <span class="logo" aria-hidden="true">◎</span>
+      <div>
+        <h1>Focuscoach</h1>
+        <p class="kop-sub" id="datum-vandaag"></p>
+      </div>
+    </div>
+    <div class="kop-acties">
+      <button type="button" class="knop knop-zacht" id="start-rondleiding">Rondleiding</button>
+      <button type="button" class="knop knop-zacht" id="herstel-data">Voorbeelddata herstellen</button>
+    </div>
+  </header>
+
+  <p class="prototype-band" role="note">Prototype met verzonnen voorbeelddata. Alles blijft in deze browser; er wordt niets verstuurd.</p>
+
+  <main id="hoofd" class="raster">
+    <!-- 1. PRIORITEREN -->
+    <section class="paneel" id="paneel-prioriteit" aria-labelledby="titel-prioriteit">
+      <div class="paneel-kop">
+        <h2 id="titel-prioriteit"><span class="stapnr" aria-hidden="true">1</span> Prioriteren</h2>
+        <p class="paneel-uitleg">Kies hooguit drie taken voor vandaag. De volgorde volgt uit impact, deadline en hoe ver je al bent.</p>
+      </div>
+
+      <h3 class="lijstkop" id="kop-vandaag">Vandaag <span class="teller" id="teller-vandaag"></span></h3>
+      <ol class="takenlijst" id="vandaag-lijst" aria-labelledby="kop-vandaag"></ol>
+
+      <h3 class="lijstkop" id="kop-lijst">Op de lijst</h3>
+      <ol class="takenlijst" id="overig-lijst" aria-labelledby="kop-lijst"></ol>
+
+      <details class="nieuw" id="nieuw-blok">
+        <summary>Nieuwe taak toevoegen</summary>
+        <form id="nieuw-form" class="formulier">
+          <label for="nieuw-titel">Wat moet er gebeuren?</label>
+          <input id="nieuw-titel" name="titel" required maxlength="80" autocomplete="off" placeholder="Bijv. Teamoverleg voorbereiden">
+          <div class="form-rij">
+            <div>
+              <label for="nieuw-impact">Impact</label>
+              <select id="nieuw-impact" name="impact">
+                <option value="3">Hoog</option>
+                <option value="2" selected>Middel</option>
+                <option value="1">Laag</option>
+              </select>
+            </div>
+            <div>
+              <label for="nieuw-deadline">Deadline</label>
+              <input id="nieuw-deadline" name="deadline" type="date">
+            </div>
+            <div>
+              <label for="nieuw-duur">Duur</label>
+              <select id="nieuw-duur" name="duur">
+                <option value="15">15 min</option>
+                <option value="30" selected>30 min</option>
+                <option value="60">1 uur</option>
+                <option value="120">2 uur+</option>
+              </select>
+            </div>
+          </div>
+          <button class="knop knop-primair" type="submit">Toevoegen</button>
+        </form>
+      </details>
+
+      <details class="afgerond" id="afgerond-blok">
+        <summary>Afgerond <span id="teller-afgerond"></span></summary>
+        <ul id="afgerond-lijst" class="afgerond-lijst"></ul>
+      </details>
+    </section>
+
+    <!-- 2. FOCUS -->
+    <section class="paneel" id="paneel-focus" aria-labelledby="titel-focus">
+      <div class="paneel-kop">
+        <h2 id="titel-focus"><span class="stapnr" aria-hidden="true">2</span> Focusblok</h2>
+        <p class="paneel-uitleg">Eén taak, één volgende stap, een vaste tijd. Wat je afleidt, parkeer je hieronder.</p>
+      </div>
+      <div id="focus-inhoud"></div>
+
+      <div class="parkeer" id="parkeerplaats">
+        <h3 class="lijstkop" id="kop-parkeer">Parkeerplaats voor afleidingen</h3>
+        <form id="parkeer-form" class="parkeer-form">
+          <label for="parkeer-invoer" class="sr-only">Gedachte of afleiding parkeren</label>
+          <input id="parkeer-invoer" maxlength="100" autocomplete="off" placeholder="Schiet je iets te binnen? Typ het hier en ga door.">
+          <button class="knop" type="submit">Parkeer</button>
+        </form>
+        <ul id="parkeer-lijst" class="parkeer-lijst" aria-labelledby="kop-parkeer"></ul>
+      </div>
+    </section>
+
+    <!-- 3. COACH -->
+    <section class="paneel paneel-coach" id="paneel-coach" aria-labelledby="titel-coach">
+      <div class="paneel-kop">
+        <h2 id="titel-coach"><span class="stapnr" aria-hidden="true">3</span> Coach</h2>
+        <p class="paneel-uitleg">Kijkt mee, moedigt aan en zegt het eerlijk als je afdwaalt.</p>
+      </div>
+
+      <div id="advies" class="advies" aria-live="polite"></div>
+      <div id="ook-opgemerkt"></div>
+
+      <fieldset class="stijl">
+        <legend>Toon van de coach</legend>
+        <label><input type="radio" name="stijl" value="zacht"> Bemoedigend</label>
+        <label><input type="radio" name="stijl" value="direct"> Direct</label>
+      </fieldset>
+
+      <div class="dagstand" id="dagstand"></div>
+      <button type="button" class="knop" id="dag-afsluiten">Dag afsluiten</button>
+
+      <h3 class="lijstkop" id="kop-logboek">Logboek</h3>
+      <ol class="logboek" id="logboek" aria-labelledby="kop-logboek"></ol>
+    </section>
+  </main>
+  <footer class="demo-voet">Dit is een demo-omgeving en geen product van Cosis. Het idee komt van Wietske, een collega bij Cosis. Haar tekst is letterlijk als opdracht aan de AI gegeven. Iedere bezoeker werkt in een eigen kopie: wat jij invult of deelt, ziet niemand anders.</footer>
+
+
+  <!-- Dialoog na een focusblok -->
+  <dialog id="dlg-einde" aria-labelledby="dlg-einde-titel">
+    <h2 id="dlg-einde-titel">Hoe ging dit blok?</h2>
+    <p id="dlg-einde-tekst"></p>
+    <div class="dlg-knoppen">
+      <button class="knop knop-primair" value="af">Taak is af</button>
+      <button class="knop" value="stap">Stap gezet</button>
+      <button class="knop" value="afgeleid">Ik raakte afgeleid</button>
+    </div>
+  </dialog>
+
+  <!-- Dialoog bij wisselen tijdens focus -->
+  <dialog id="dlg-wissel" aria-labelledby="dlg-wissel-titel">
+    <h2 id="dlg-wissel-titel">Echt wisselen?</h2>
+    <p id="dlg-wissel-tekst"></p>
+    <div class="dlg-knoppen">
+      <button class="knop knop-primair" value="blijf">Ik blijf bij deze taak</button>
+      <button class="knop" value="parkeer">Parkeer de andere taak</button>
+      <button class="knop knop-zacht" value="wissel">Toch wisselen</button>
+    </div>
+  </dialog>
+
+  <!-- Rondleiding -->
+  <div id="tour" class="tour" hidden>
+    <div class="tour-spot" id="tour-spot"></div>
+    <div class="tour-kaart" id="tour-kaart" role="dialog" aria-modal="true" aria-labelledby="tour-titel" aria-describedby="tour-tekst">
+      <p class="tour-stap" id="tour-stap"></p>
+      <h2 id="tour-titel"></h2>
+      <p id="tour-tekst"></p>
+      <div class="tour-knoppen">
+        <button type="button" class="knop knop-zacht" id="tour-sluit">Sluiten</button>
+        <span class="tour-rechts">
+          <button type="button" class="knop" id="tour-terug">Vorige</button>
+          <button type="button" class="knop knop-primair" id="tour-verder">Volgende</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sr-only" aria-live="assertive" id="aankondiging"></div>
+  <script>
+'use strict';
+/* Focuscoach – prototype. Alles lokaal (localStorage), geen externe diensten. */
+
+const SLEUTEL = 'focuscoach-v1';
+const TOUR_GEZIEN = 'focuscoach-tour-gezien';
+const MAX_VANDAAG = 3;
+const $ = (s, el = document) => el.querySelector(s);
+
+/* ---------- Hulpjes ---------- */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function datumISO(offset = 0) {
+  const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + offset);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function dagenTot(iso) {
+  const nu = new Date(); nu.setHours(12, 0, 0, 0);
+  return Math.round((new Date(iso + 'T12:00:00') - nu) / 864e5);
+}
+function deadlineTekst(iso) {
+  const d = dagenTot(iso);
+  if (d < -1) return `${-d} dagen te laat`;
+  if (d === -1) return 'gisteren verlopen';
+  if (d === 0) return 'vandaag';
+  if (d === 1) return 'morgen';
+  if (d <= 6) return `over ${d} dagen`;
+  return new Date(iso + 'T12:00:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' });
+}
+const tijdNu = () => new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+const IMPACT = { 3: 'hoog', 2: 'middel', 1: 'laag' };
+const duurTekst = (m) => (m >= 120 ? '2 uur+' : m >= 60 ? `${m / 60} uur` : `${m} min`);
+let volgnr = Date.now();
+const nieuwId = (p) => `${p}${(volgnr++).toString(36)}`;
+
+/* ---------- Voorbeelddata (verzonnen, teamleider in de zorg) ---------- */
+function voorbeeldData() {
+  const s = (tekst, klaar = false) => ({ tekst, klaar });
+  return {
+    stijl: 'zacht',
+    taken: [
+      { id: 't1', titel: 'Rooster week 48 rondmaken', impact: 3, deadline: datumISO(0), duur: 90, vandaag: true,
+        stappen: [s('Wensen van het team verzamelen', true), s('Gaten op zaterdag invullen', true), s('Concept naar het team sturen'), s('Definitief publiceren')] },
+      { id: 't2', titel: 'Melding valincident afhandelen', impact: 3, deadline: datumISO(1), duur: 30, vandaag: true,
+        stappen: [s('Melding rustig doorlezen'), s('Kort gesprek met betrokken collega'), s('Verbetermaatregel vastleggen')] },
+      { id: 't3', titel: 'Stukje voor de afdelingsnieuwsbrief', impact: 1, deadline: datumISO(6), duur: 45, vandaag: true, voortgang: 20, stappen: [] },
+      { id: 't4', titel: 'Scholingsplan BHV 2027 opstellen', impact: 3, deadline: datumISO(2), duur: 120, vandaag: false, voortgang: 30, stappen: [] },
+      { id: 't5', titel: 'Declaraties materiaal indienen', impact: 2, deadline: datumISO(-1), duur: 15, vandaag: false, stappen: [] },
+      { id: 't6', titel: 'Inwerkweek nieuwe collega voorbereiden', impact: 2, deadline: datumISO(4), duur: 60, vandaag: false,
+        stappen: [s('Buddy vragen', true), s('Rooster eerste week maken'), s('Welkomstmap klaarleggen')] },
+      { id: 't7', titel: 'Mailbox opruimen', impact: 1, deadline: null, duur: 30, vandaag: false, stappen: [] },
+      { id: 't8', titel: 'Verslag werkoverleg rondsturen', impact: 2, deadline: datumISO(0), duur: 15, vandaag: false, stappen: [],
+        klaar: true, klaarOp: datumISO(0) },
+    ],
+    parkeer: [
+      { id: 'p1', tekst: 'Navragen wie zondag de sleuteldienst heeft', tijd: '08:52' },
+      { id: 'p2', tekst: 'Idee: vaste overdrachtstijd op woensdag?', tijd: '09:30' },
+    ],
+    focus: { taakId: null, duurMin: 25, eind: null, rest: null, start: null },
+    stats: { datum: datumISO(0), blokken: 1, afgerond: 1, wisselingen: 0, afgeleid: 0 },
+    log: [
+      { tijd: '09:41', soort: 'stimuleer', tekst: 'Verslag werkoverleg is de deur uit. Klein, maar het telt.' },
+      { tijd: '08:30', soort: 'tip', tekst: 'Goedemorgen. Kies hooguit drie dingen voor vandaag; de rest mag wachten.' },
+    ],
+  };
+}
+
+/* ---------- Opslag ---------- */
+let S;
+function laad() {
+  try { S = JSON.parse(localStorage.getItem(SLEUTEL)); } catch { S = null; }
+  if (!S || !Array.isArray(S.taken)) S = voorbeeldData();
+  if (S.stats.datum !== datumISO(0)) S.stats = { datum: datumISO(0), blokken: 0, afgerond: 0, wisselingen: 0, afgeleid: 0 };
+}
+function bewaar() { try { localStorage.setItem(SLEUTEL, JSON.stringify(S)); } catch { /* privévenster: werkt gewoon zonder opslag */ } }
+
+/* ---------- Domein: voortgang en prioriteit ---------- */
+const taak = (id) => S.taken.find((t) => t.id === id);
+const open = () => S.taken.filter((t) => !t.klaar);
+function voortgang(t) {
+  if (t.klaar) return 100;
+  if (t.stappen.length) return Math.round((t.stappen.filter((x) => x.klaar).length / t.stappen.length) * 100);
+  return t.voortgang || 0;
+}
+const volgendeStap = (t) => t.stappen.find((x) => !x.klaar);
+
+/** Transparante score: elke punt heeft een reden die de gebruiker kan zien. */
+function score(t) {
+  const redenen = [];
+  let s = { 3: 30, 2: 15, 1: 5 }[t.impact];
+  redenen.push(`Impact ${IMPACT[t.impact]}: +${s}`);
+  if (t.deadline) {
+    const d = dagenTot(t.deadline);
+    const u = d < 0 ? 35 : d === 0 ? 30 : d === 1 ? 20 : d <= 3 ? 10 : d <= 7 ? 4 : 0;
+    if (u) { s += u; redenen.push(`Deadline ${deadlineTekst(t.deadline)}: +${u}`); }
+  }
+  const v = voortgang(t);
+  if (v >= 50) { s += 15; redenen.push(`Al ${v}% af, afmaken loont: +15`); }
+  else if (v > 0) { s += 5; redenen.push(`Al begonnen: +5`); }
+  if (t.duur <= 15) { s += 3; redenen.push('Snel klaar (15 min): +3'); }
+  return { s, redenen };
+}
+const opScore = (a, b) => score(b).s - score(a).s;
+const vandaagTaken = () => open().filter((t) => t.vandaag).sort(opScore);
+const overigeTaken = () => open().filter((t) => !t.vandaag).sort(opScore);
+
+/* ---------- Coach: regels die advies geven ---------- */
+const z = (zacht, direct) => (S.stijl === 'direct' ? direct : zacht);
+const q = (t) => `‘${esc(t.titel)}’`;
+
+function adviezen() {
+  const uit = [];
+  const vt = vandaagTaken();
+  const ov = overigeTaken();
+  const f = S.focus;
+
+  if (f.eind || f.rest != null) {
+    const t = taak(f.taakId); const st = t && volgendeStap(t);
+    uit.push({ soort: 'tip', label: 'Je bent in focus',
+      tekst: z(`Mooi, je werkt aan ${q(t)}. ${st ? `Alleen dit nu: ‘${esc(st.tekst)}’.` : ''} Komt er iets anders op? Parkeer het en ga door.`,
+        `Focus op ${q(t)}. ${st ? `Stap: ‘${esc(st.tekst)}’.` : ''} Niets anders. Afleiding gaat naar de parkeerplaats.`),
+      acties: [{ label: 'Naar focusblok', actie: 'ga-focus' }] });
+    return uit;
+  }
+
+  if (vt.length > MAX_VANDAAG) {
+    const laagste = vt[vt.length - 1];
+    uit.push({ soort: 'corrigeer', label: 'Te veel voor één dag',
+      tekst: z(`Je hebt ${vt.length} taken op vandaag staan. Met drie maak je meer af. Zullen we ${q(laagste)} terugzetten?`,
+        `${vt.length} taken voor vandaag is te veel. ${q(laagste)} gaat eraf.`),
+      waarom: `${q(laagste)} heeft de laagste score van je dag (${score(laagste).s}).`,
+      acties: [{ label: 'Zet terug op de lijst', actie: 'vandaag-af', id: laagste.id }] });
+  }
+
+  if (vt.length && ov.length) {
+    const zwak = vt[vt.length - 1]; const sterk = ov[0];
+    const verschil = score(sterk).s - score(zwak).s;
+    if (verschil >= 15 && vt.length <= MAX_VANDAAG) {
+      uit.push({ soort: 'corrigeer', label: 'Klopt je volgorde?',
+        tekst: z(`Je hebt ${q(zwak)} voor vandaag gekozen, maar ${q(sterk)} weegt zwaarder. Zullen we ze omwisselen?`,
+          `${q(zwak)} staat op vandaag, terwijl ${q(sterk)} belangrijker is. Wissel ze om.`),
+        waarom: `Score ${score(sterk).s} tegen ${score(zwak).s}. ${score(sterk).redenen.join(' · ')}`,
+        acties: [{ label: 'Wissel ze om', actie: 'ruil', id: zwak.id, id2: sterk.id }] });
+    }
+  }
+
+  const halfAf = open().filter((t) => voortgang(t) > 0);
+  if (halfAf.length >= 3) {
+    const besteAfmaker = [...halfAf].sort((a, b) => voortgang(b) - voortgang(a) || opScore(a, b))[0];
+    uit.push({ soort: 'corrigeer', label: 'Eerst afmaken',
+      tekst: z(`Je hebt ${halfAf.length} dingen half af. Iets afmaken geeft meer rust dan iets nieuws beginnen. ${q(besteAfmaker)} is al voor ${voortgang(besteAfmaker)}% klaar.`,
+        `${halfAf.length} taken half af. Niets nieuws beginnen voordat ${q(besteAfmaker)} (${voortgang(besteAfmaker)}%) klaar is.`),
+      acties: [{ label: 'Focus hierop', actie: 'focus', id: besteAfmaker.id }] });
+  }
+
+  open().filter((t) => t.deadline && dagenTot(t.deadline) < 0).slice(0, 1).forEach((t) => {
+    uit.push({ soort: 'corrigeer', label: 'Over de deadline',
+      tekst: z(`${q(t)} is over de deadline. Het kost maar ${duurTekst(t.duur)}. Doe je het nu, of kies je een nieuwe datum?`,
+        `${q(t)} is te laat. ${duurTekst(t.duur)} werk. Nu doen, of eerlijk een nieuwe datum kiezen.`),
+      acties: [{ label: 'Doe het nu', actie: 'focus', id: t.id }, { label: 'Naar morgen', actie: 'morgen', id: t.id }] });
+  });
+
+  open().filter((t) => t.duur >= 60 && t.stappen.length === 0).slice(0, 1).forEach((t) => {
+    uit.push({ soort: 'tip', label: 'Maak het kleiner',
+      tekst: z(`${q(t)} is groot en heeft nog geen stappen. Wat is het kleinste eerste stukje? Dan is beginnen makkelijker.`,
+        `${q(t)} is te groot om in één keer te doen. Knip het op in stappen van een half uur.`),
+      acties: [{ label: 'Stappen toevoegen', actie: 'stappen', id: t.id }] });
+  });
+
+  if (S.parkeer.length >= 3) {
+    uit.push({ soort: 'tip', label: 'Parkeerplaats loopt vol',
+      tekst: z(`Er staan ${S.parkeer.length} dingen op je parkeerplaats. Neem straks een kwartier om ze weg te werken of er een taak van te maken.`,
+        `${S.parkeer.length} geparkeerde punten. Plan er een kwartier voor, anders worden ze ruis.`),
+      acties: [{ label: 'Bekijk parkeerplaats', actie: 'ga-parkeer' }] });
+  }
+
+  if (!vt.length && open().length) {
+    const top = [...open()].sort(opScore).slice(0, MAX_VANDAAG);
+    uit.push({ soort: 'tip', label: 'Kies je dag',
+      tekst: z(`Er staat nog niets op vandaag. Mijn voorstel: ${top.map(q).join(', ')}.`, `Kies nu je drie: ${top.map(q).join(', ')}.`),
+      acties: [{ label: 'Neem dit voorstel over', actie: 'voorstel' }] });
+  }
+
+  if (!vt.length && S.taken.some((t) => t.vandaag && t.klaar && t.klaarOp === datumISO(0))) {
+    uit.unshift({ soort: 'stimuleer', label: 'Dag gehaald',
+      tekst: z('Alles wat je je voor vandaag had voorgenomen is af. Dat is precies hoe het hoort. Stop gerust, of kies nog één ding.',
+        'Je dagdoel is binnen. Afsluiten of één extra taak, maar dan bewust.'),
+      acties: [{ label: 'Dag afsluiten', actie: 'afsluiten' }] });
+  }
+
+  if (vt.length) {
+    const t = vt[0]; const st = volgendeStap(t);
+    uit.push({ soort: 'stimuleer', label: 'Je volgende zet',
+      tekst: z(`Begin met ${q(t)}.${st ? ` De eerstvolgende stap is klein: ‘${esc(st.tekst)}’.` : ''} Eén blok van 25 minuten is genoeg om op gang te komen.`,
+        `Nu: ${q(t)}.${st ? ` Stap: ‘${esc(st.tekst)}’.` : ''} 25 minuten, telefoon weg.`),
+      acties: [{ label: 'Start focus hierop', actie: 'focus', id: t.id }] });
+  }
+  return uit;
+}
+
+function logCoach(soort, tekst) {
+  S.log.unshift({ tijd: tijdNu(), soort, tekst });
+  S.log = S.log.slice(0, 40);
+}
+function aankondig(tekst) {
+  const el = $('#aankondiging'); el.textContent = '';
+  setTimeout(() => { el.textContent = tekst; }, 50);
+}
+
+/* ---------- Weergave ---------- */
+const ui = { openDetails: new Set() };
+
+function kaartHTML(t, plek) {
+  const sc = score(t); const v = voortgang(t);
+  const chips = [];
+  chips.push(`<li class="chip ${t.impact === 3 ? 'chip-hoog' : ''}">Impact ${IMPACT[t.impact]}</li>`);
+  if (t.deadline) {
+    const d = dagenTot(t.deadline);
+    chips.push(`<li class="chip ${d < 0 ? 'chip-verlopen' : d <= 1 ? 'chip-urgent' : ''}">Deadline ${deadlineTekst(t.deadline)}</li>`);
+  }
+  chips.push(`<li class="chip">± ${duurTekst(t.duur)}</li>`);
+  if (v > 0) chips.push(`<li class="chip">${v}% af</li>`);
+  const k = t.stappen.filter((x) => x.klaar).length;
+  const stapKey = `stappen-${t.id}`;
+  const isFocus = S.focus.taakId === t.id;
+  return `<li class="taak imp-${t.impact}${isFocus ? ' is-focus' : ''}">
+    <div class="taak-boven">${plek ? `<span class="taak-plek"><span class="sr-only">Plek </span>${plek}.</span>` : ''}
+      <span class="taak-titel">${esc(t.titel)}${isFocus ? ' <span class="chip chip-hoog">in focus</span>' : ''}</span></div>
+    <ul class="chips" aria-label="Kenmerken">${chips.join('')}</ul>
+    <div class="voortgang" role="progressbar" aria-label="Voortgang ${esc(t.titel)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><span style="width:${v}%"></span></div>
+    <details data-details="${stapKey}" ${ui.openDetails.has(stapKey) ? 'open' : ''}>
+      <summary>Stappen ${t.stappen.length ? `(${k}/${t.stappen.length})` : '(nog geen)'}</summary>
+      <ul class="stappen">${t.stappen.map((x, i) => `<li><label><input type="checkbox" data-actie="stap" data-id="${t.id}" data-i="${i}" data-key="stap-${t.id}-${i}" ${x.klaar ? 'checked' : ''}>
+        <span class="${x.klaar ? 'stap-klaar' : ''}">${esc(x.tekst)}</span></label></li>`).join('')}</ul>
+      <form class="stap-form" data-stapform="${t.id}">
+        <label class="sr-only" for="stapin-${t.id}">Nieuwe stap voor ${esc(t.titel)}</label>
+        <input id="stapin-${t.id}" data-key="stapin-${t.id}" maxlength="80" autocomplete="off" placeholder="Kleine stap, bijv. ‘eerste alinea’">
+        <button class="knop knop-klein" type="submit">Voeg toe</button>
+      </form>
+    </details>
+    <details data-details="waarom-${t.id}" ${ui.openDetails.has(`waarom-${t.id}`) ? 'open' : ''}>
+      <summary>Waarom deze plek? (score ${sc.s})</summary>
+      <ul class="waarom">${sc.redenen.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+    </details>
+    <div class="taak-acties">
+      <button class="knop knop-klein ${plek === 1 && t.vandaag ? 'knop-primair' : ''}" data-actie="focus" data-id="${t.id}" data-key="focus-${t.id}">Focus hierop<span class="sr-only">: ${esc(t.titel)}</span></button>
+      ${t.vandaag
+        ? `<button class="knop knop-klein" data-actie="vandaag-af" data-id="${t.id}" data-key="va-${t.id}">Van vandaag af<span class="sr-only">: ${esc(t.titel)}</span></button>`
+        : `<button class="knop knop-klein" data-actie="vandaag-aan" data-id="${t.id}" data-key="vn-${t.id}">Naar vandaag<span class="sr-only">: ${esc(t.titel)}</span></button>`}
+      <button class="knop knop-klein" data-actie="af" data-id="${t.id}" data-key="af-${t.id}">✓ Af<span class="sr-only">: ${esc(t.titel)}</span></button>
+    </div>
+  </li>`;
+}
+
+function renderTaken() {
+  const vt = vandaagTaken(); const ov = overigeTaken();
+  $('#teller-vandaag').textContent = `(${vt.length} van max. ${MAX_VANDAAG})`;
+  $('#vandaag-lijst').innerHTML = vt.length ? vt.map((t, i) => kaartHTML(t, i + 1)).join('')
+    : '<li class="leeg">Nog niets gekozen voor vandaag. De coach doet een voorstel.</li>';
+  $('#overig-lijst').innerHTML = ov.length ? ov.map((t) => kaartHTML(t, 0)).join('') : '<li class="leeg">De lijst is leeg.</li>';
+  const klaar = S.taken.filter((t) => t.klaar);
+  $('#teller-afgerond').textContent = `(${klaar.length})`;
+  $('#afgerond-lijst').innerHTML = klaar.map((t) => `<li>${esc(t.titel)}</li>`).join('') || '<li>Nog niets.</li>';
+}
+
+function mmss(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+function restMs() { const f = S.focus; return f.eind ? f.eind - Date.now() : f.rest != null ? f.rest : f.duurMin * 60000; }
+
+function renderFocus() {
+  const f = S.focus; const el = $('#focus-inhoud');
+  const t = f.taakId && taak(f.taakId);
+  if (!t || t.klaar) {
+    f.taakId = null;
+    const top = vandaagTaken()[0] || [...open()].sort(opScore)[0];
+    el.innerHTML = `<div class="focus-kaart"><p class="focus-leeg">Nog geen taak gekozen.${top ? ` Voorstel: <strong>${esc(top.titel)}</strong>.` : ''}</p>
+      ${top ? `<button class="knop knop-primair" data-actie="focus" data-id="${top.id}" data-key="focus-voorstel">Kies deze taak</button>` : ''}</div>`;
+    return;
+  }
+  const st = volgendeStap(t);
+  const loopt = !!f.eind; const pauze = f.rest != null;
+  const totaal = f.duurMin * 60000;
+  const duren = [[1, '1 min (demo)'], [15, '15 min'], [25, '25 min'], [45, '45 min']];
+  el.innerHTML = `<div class="focus-kaart">
+    <p class="focus-taak">${esc(t.titel)}</p>
+    <p class="focus-stap">${st ? `Volgende stap: <strong>${esc(st.tekst)}</strong>` : 'Geen stappen. Bedenk de kleinste eerste stap en begin daar.'}</p>
+    <div class="klok" id="klok" role="timer" aria-label="Resterende tijd">${mmss(restMs())}</div>
+    <div class="klok-ring" aria-hidden="true"><span id="klok-ring" style="width:${(1 - restMs() / totaal) * 100}%"></span></div>
+    ${!loopt && !pauze ? `<fieldset class="duur-keuze"><legend>Hoe lang?</legend>
+      ${duren.map(([m, l]) => `<label><input type="radio" name="duur" value="${m}" data-actie="duur" data-key="duur-${m}" ${f.duurMin === m ? 'checked' : ''}> ${l}</label>`).join('')}</fieldset>` : ''}
+    <div class="focus-knoppen">
+      ${!loopt && !pauze ? `<button class="knop knop-primair" data-actie="focus-start" data-key="focus-start">Start focusblok</button>
+        <button class="knop knop-zacht" data-actie="focus-los" data-key="focus-los">Andere taak</button>` : ''}
+      ${loopt ? `<button class="knop" data-actie="focus-pauze" data-key="focus-pauze">Pauze</button>` : ''}
+      ${pauze ? `<button class="knop knop-primair" data-actie="focus-hervat" data-key="focus-hervat">Hervat</button>` : ''}
+      ${(loopt || pauze) && st ? `<button class="knop" data-actie="focus-stap" data-key="focus-stap">✓ Stap gedaan</button>` : ''}
+      ${loopt || pauze ? `<button class="knop knop-zacht" data-actie="focus-stop" data-key="focus-stop">Blok stoppen</button>` : ''}
+    </div></div>`;
+}
+
+function renderParkeer() {
+  $('#parkeer-lijst').innerHTML = S.parkeer.map((p) => `<li><span>${esc(p.tekst)} <small>(${p.tijd})</small></span>
+    <span class="knoppen"><button class="knop knop-klein" data-actie="parkeer-taak" data-id="${p.id}" data-key="pt-${p.id}">Maak taak<span class="sr-only">: ${esc(p.tekst)}</span></button>
+    <button class="knop knop-klein knop-zacht" data-actie="parkeer-weg" data-id="${p.id}" data-key="pw-${p.id}">Weg<span class="sr-only">: ${esc(p.tekst)}</span></button></span></li>`).join('')
+    || '<li class="leeg">Leeg. Je hoofd ook, hopelijk.</li>';
+}
+
+function actieKnop(a, primair, sleutel) {
+  const data = Object.entries(a).filter(([k]) => k !== 'label').map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ');
+  return `<button class="knop ${primair ? 'knop-primair' : ''}" ${data} data-key="${sleutel}">${esc(a.label)}</button>`;
+}
+
+function renderCoach() {
+  const lijst = adviezen();
+  const [eerste, ...rest] = lijst;
+  const el = $('#advies');
+  const labels = { corrigeer: 'Bijsturen', stimuleer: 'Aanmoediging', tip: 'Tip' };
+  if (eerste) {
+    el.className = `advies soort-${eerste.soort}`;
+    el.innerHTML = `<p class="advies-label">${labels[eerste.soort]} · ${esc(eerste.label)}</p>
+      <p class="advies-tekst">${eerste.tekst}</p>
+      ${eerste.waarom ? `<p class="advies-waarom">${eerste.waarom}</p>` : ''}
+      <div class="focus-knoppen">${eerste.acties.map((a, i) => actieKnop(a, i === 0, `advies-${i}`)).join('')}</div>`;
+  } else {
+    el.className = 'advies'; el.innerHTML = '<p class="advies-tekst">Je lijst is leeg. Voeg iets toe, of geniet van de rust.</p>';
+  }
+  $('#ook-opgemerkt').innerHTML = rest.length ? `<details class="ook" data-details="ook" ${ui.openDetails.has('ook') ? 'open' : ''}>
+    <summary>Ook opgemerkt (${rest.length})</summary>
+    <ul>${rest.map((a, j) => `<li>${a.tekst} ${a.acties[0] ? actieKnop({ ...a.acties[0] }, false, `ook-${j}`).replace('class="knop ', 'class="knop knop-klein ') : ''}</li>`).join('')}</ul></details>` : '';
+
+  document.querySelectorAll('input[name=stijl]').forEach((r) => { r.checked = r.value === S.stijl; });
+  const st = S.stats;
+  $('#dagstand').innerHTML = `<div class="stand"><b>${st.blokken}</b><span>focusblokken</span></div>
+    <div class="stand"><b>${st.afgerond}</b><span>afgerond</span></div>
+    <div class="stand"><b>${S.parkeer.length}</b><span>geparkeerd</span></div>`;
+  $('#logboek').innerHTML = S.log.map((l) => `<li class="soort-${l.soort}"><time>${esc(l.tijd)}</time>${l.tekst}</li>`).join('');
+}
+
+function render() {
+  const actief = document.activeElement?.dataset?.key;
+  renderTaken(); renderFocus(); renderParkeer(); renderCoach();
+  bewaar();
+  // Toetsenbordfocus terugzetten na het opnieuw tekenen.
+  if (actief) { const el = document.querySelector(`[data-key="${CSS.escape(actief)}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+
+/* ---------- Dialogen ---------- */
+function vraag(dlg, tekst) {
+  $('p', dlg).textContent = tekst;
+  return new Promise((klaar) => {
+    const knoppen = dlg.querySelectorAll('button[value]');
+    const kies = (e) => dlg.close(e.currentTarget.value);
+    knoppen.forEach((b) => b.addEventListener('click', kies));
+    dlg.addEventListener('close', () => { knoppen.forEach((b) => b.removeEventListener('click', kies)); klaar(dlg.returnValue); }, { once: true });
+    dlg.returnValue = '';
+    dlg.showModal();
+  });
+}
+
+/* ---------- Focusklok ---------- */
+let laatsteMinuut = null;
+function tik() {
+  const f = S.focus;
+  if (!f.eind) { document.title = 'Focuscoach'; return; }
+  const r = restMs();
+  const klok = $('#klok'); const ring = $('#klok-ring');
+  if (klok) klok.textContent = mmss(r);
+  if (ring) ring.style.width = `${Math.min(100, (1 - r / (f.duurMin * 60000)) * 100)}%`;
+  document.title = `${mmss(r)} · Focuscoach`;
+  const min = Math.ceil(r / 60000);
+  if (min !== laatsteMinuut && (min === 5 || min === 1) && f.duurMin > min) aankondig(`Nog ${min} ${min === 1 ? 'minuut' : 'minuten'}.`);
+  laatsteMinuut = min;
+  if (r <= 0) eindeBlok(true);
+}
+
+async function eindeBlok(volledig) {
+  const f = S.focus; const t = taak(f.taakId);
+  const minuten = Math.max(1, Math.round((Date.now() - f.start) / 60000));
+  f.eind = null; f.rest = null;
+  render();
+  if (!t) return;
+  const tekst = volledig ? `Tijd! Je hebt een blok gewerkt aan ‘${t.titel}’.` : `Je stopt na ongeveer ${minuten} min met ‘${t.titel}’.`;
+  const keuze = await vraag($('#dlg-einde'), tekst);
+  S.stats.blokken++;
+  if (keuze === 'af') {
+    maakAf(t);
+  } else if (keuze === 'stap') {
+    const st = volgendeStap(t);
+    if (st) st.klaar = true; else t.voortgang = Math.min(90, (t.voortgang || 0) + 25);
+    logCoach('stimuleer', z(`Goed bezig: weer een stap verder met ${q(t)} (${voortgang(t)}%). Blijf erbij zolang je erin zit.`,
+      `${q(t)} staat op ${voortgang(t)}%. Volgende blok: afmaken.`));
+  } else if (keuze === 'afgeleid') {
+    S.stats.afgeleid++;
+    logCoach('corrigeer', z('Dat gebeurt iedereen. Wat leidde je af? Zet het op de parkeerplaats, dan hoeft je hoofd het niet vast te houden. Probeer een korter blok van 15 minuten.',
+      'Afgeleid. Parkeer de oorzaak, zet je telefoon weg en doe een blok van 15 minuten. Nu.'));
+    f.duurMin = 15;
+  } else {
+    logCoach('tip', `Focusblok op ${q(t)} afgesloten.`);
+  }
+  render();
+}
+
+function maakAf(t) {
+  t.klaar = true; t.klaarOp = datumISO(0); t.stappen.forEach((x) => { x.klaar = true; });
+  S.stats.afgerond++;
+  if (S.focus.taakId === t.id) { S.focus = { ...S.focus, taakId: null, eind: null, rest: null }; }
+  const nogVandaag = vandaagTaken().length;
+  logCoach('stimuleer', z(`${q(t)} is af! ${nogVandaag ? `Nog ${nogVandaag} te gaan voor vandaag.` : 'Je dag is rond.'} Even opstaan en wat water halen mag.`,
+    `${q(t)}: klaar. ${nogVandaag ? `Volgende. Nog ${nogVandaag}.` : 'Dagdoel gehaald.'}`));
+  aankondig(`${t.titel} is afgerond.`);
+}
+
+/* ---------- Acties ---------- */
+async function kiesFocus(id) {
+  const f = S.focus;
+  const lopend = f.eind || f.rest != null;
+  if (lopend && f.taakId !== id) {
+    const huidig = taak(f.taakId); const nieuw = taak(id);
+    const bezig = Math.max(1, Math.round((Date.now() - f.start) / 60000));
+    const keuze = await vraag($('#dlg-wissel'), z(
+      `Je bent ${bezig} min bezig met ‘${huidig.titel}’. Wisselen naar ‘${nieuw.titel}’ kost je je concentratie. Is het echt dringender?`,
+      `Je zit midden in ‘${huidig.titel}’. Wisselen is meestal vluchten. Echt nodig?`));
+    if (keuze === 'wissel') {
+      S.stats.wisselingen++;
+      logCoach('corrigeer', z(`Je wisselde van ${q(huidig)} naar ${q(nieuw)}. Prima als het moest; kom straks wel terug.`,
+        `Gewisseld van ${q(huidig)} naar ${q(nieuw)}. Dat is wissel nummer ${S.stats.wisselingen} vandaag.`));
+      S.focus = { ...f, taakId: id, eind: null, rest: null };
+    } else if (keuze === 'parkeer') {
+      S.parkeer.unshift({ id: nieuwId('p'), tekst: `Straks: ${nieuw.titel}`, tijd: tijdNu() });
+      logCoach('stimuleer', z('Sterk: je hebt de verleiding geparkeerd en bent gebleven.', 'Goed. Geparkeerd en doorgewerkt.'));
+    } else {
+      logCoach('stimuleer', z(`Goed dat je bij ${q(huidig)} blijft.`, 'Blijven. Goed.'));
+    }
+  } else {
+    S.focus.taakId = id;
+  }
+  render();
+  document.getElementById('paneel-focus').scrollIntoView({ block: 'start', behavior: beweging() });
+  $('[data-actie="focus-start"]')?.focus({ preventScroll: true });
+}
+const beweging = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+const ACTIES = {
+  'focus': (d) => kiesFocus(d.id),
+  'vandaag-aan': (d) => {
+    const t = taak(d.id); t.vandaag = true;
+    if (vandaagTaken().length > MAX_VANDAAG) aankondig('Let op: meer dan drie taken voor vandaag. Zie het advies van de coach.');
+  },
+  'vandaag-af': (d) => { taak(d.id).vandaag = false; },
+  'ruil': (d) => {
+    const a = taak(d.id); const b = taak(d.id2); a.vandaag = false; b.vandaag = true;
+    logCoach('stimuleer', z(`Omgewisseld: ${q(b)} staat nu op vandaag. Dat voelt misschien zwaarder, maar het levert meer op.`, `${q(b)} staat op vandaag. Goed.`));
+  },
+  'af': (d) => maakAf(taak(d.id)),
+  'morgen': (d) => { const t = taak(d.id); t.deadline = datumISO(1); logCoach('tip', `Nieuwe deadline voor ${q(t)}: morgen. Spreek het af met wie erop wacht.`); },
+  'stappen': (d) => {
+    ui.openDetails.add(`stappen-${d.id}`); render();
+    const inp = document.getElementById(`stapin-${d.id}`);
+    inp?.scrollIntoView({ block: 'center', behavior: beweging() }); inp?.focus({ preventScroll: true });
+  },
+  'voorstel': () => { [...open()].sort(opScore).slice(0, MAX_VANDAAG).forEach((t) => { t.vandaag = true; }); },
+  'ga-focus': () => { document.getElementById('paneel-focus').scrollIntoView({ block: 'start', behavior: beweging() }); },
+  'ga-parkeer': () => { document.getElementById('parkeerplaats').scrollIntoView({ block: 'center', behavior: beweging() }); $('#parkeer-invoer').focus({ preventScroll: true }); },
+  'afsluiten': () => dagAfsluiten(),
+  'focus-start': () => {
+    const f = S.focus; f.start = Date.now(); f.eind = Date.now() + f.duurMin * 60000; f.rest = null; laatsteMinuut = null;
+    aankondig(`Focusblok van ${f.duurMin} ${f.duurMin === 1 ? 'minuut' : 'minuten'} gestart.`);
+  },
+  'focus-pauze': () => { const f = S.focus; f.rest = f.eind - Date.now(); f.eind = null; aankondig('Gepauzeerd.'); },
+  'focus-hervat': () => { const f = S.focus; f.eind = Date.now() + f.rest; f.rest = null; aankondig('Hervat.'); },
+  'focus-stop': () => eindeBlok(false),
+  'focus-los': () => { S.focus.taakId = null; },
+  'focus-stap': () => {
+    const t = taak(S.focus.taakId); const st = volgendeStap(t);
+    if (st) { st.klaar = true; aankondig(`Stap gedaan: ${st.tekst}`); }
+    if (!volgendeStap(t)) logCoach('stimuleer', z(`Alle stappen van ${q(t)} zijn gedaan. Rond het af en vink het als klaar.`, `Laatste stap van ${q(t)} gedaan. Afronden.`));
+  },
+  'parkeer-taak': (d) => {
+    const p = S.parkeer.find((x) => x.id === d.id);
+    S.taken.push({ id: nieuwId('t'), titel: p.tekst.replace(/^Straks: /, ''), impact: 2, deadline: null, duur: 30, vandaag: false, stappen: [] });
+    S.parkeer = S.parkeer.filter((x) => x.id !== d.id);
+    aankondig('Toegevoegd aan je lijst.');
+  },
+  'parkeer-weg': (d) => { S.parkeer = S.parkeer.filter((x) => x.id !== d.id); aankondig('Verwijderd van de parkeerplaats.'); },
+};
+
+function dagAfsluiten() {
+  const st = S.stats; const morgen = [...open()].sort(opScore)[0];
+  const half = open().filter((t) => voortgang(t) > 0).length;
+  logCoach(st.afgerond ? 'stimuleer' : 'tip',
+    `<strong>Dagafsluiting.</strong> ${st.blokken} focusblok${st.blokken === 1 ? '' : 'ken'}, ${st.afgerond} afgerond, ${st.wisselingen} keer gewisseld. `
+    + (half ? `${half} ${half === 1 ? 'taak staat' : 'taken staan'} half af. ` : '')
+    + (morgen ? z(`Morgen begin je met ${q(morgen)}; dan hoef je daar nu niet meer over na te denken.`, `Morgen eerst: ${q(morgen)}.`) : ''));
+  if (S.parkeer.length) logCoach('tip', `Nog ${S.parkeer.length} punt(en) op de parkeerplaats. Maak er een taak van of laat ze los.`);
+  aankondig('Dag afgesloten. Zie het logboek.');
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click', async (e) => {
+  const knop = e.target.closest('[data-actie]');
+  if (!knop || knop.type === 'radio' || knop.type === 'checkbox') return;
+  const fn = ACTIES[knop.dataset.actie];
+  if (!fn) return;
+  await fn(knop.dataset);
+  render();
+});
+document.addEventListener('change', (e) => {
+  const d = e.target.dataset;
+  if (d.actie === 'stap') {
+    const t = taak(d.id); t.stappen[+d.i].klaar = e.target.checked;
+    if (e.target.checked && !volgendeStap(t)) logCoach('stimuleer', z(`Alle stappen van ${q(t)} staan op groen. Vink de taak af!`, `${q(t)}: alle stappen gedaan. Afvinken.`));
+    render();
+  } else if (d.actie === 'duur') {
+    S.focus.duurMin = +e.target.value; render();
+  } else if (e.target.name === 'stijl') {
+    S.stijl = e.target.value;
+    logCoach('tip', S.stijl === 'direct' ? 'Oké, ik zeg het voortaan kort en zonder omwegen.' : 'Oké, ik houd het vriendelijk en moedig je aan.');
+    render();
+  }
+});
+document.addEventListener('toggle', (e) => {
+  const k = e.target.dataset?.details; if (!k) return;
+  if (e.target.open) ui.openDetails.add(k); else ui.openDetails.delete(k);
+}, true);
+document.addEventListener('submit', (e) => {
+  const form = e.target;
+  if (form.dataset.stapform) {
+    e.preventDefault();
+    const inp = form.querySelector('input'); const tekst = inp.value.trim(); if (!tekst) return;
+    const t = taak(form.dataset.stapform);
+    if (!t.stappen.length && t.voortgang) delete t.voortgang;
+    t.stappen.push({ tekst, klaar: false });
+    aankondig(`Stap toegevoegd aan ${t.titel}.`);
+    render();
+    document.getElementById(`stapin-${t.id}`)?.focus();
+  }
+});
+$('#nieuw-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const t = { id: nieuwId('t'), titel: fd.get('titel').trim(), impact: +fd.get('impact'), deadline: fd.get('deadline') || null, duur: +fd.get('duur'), vandaag: false, stappen: [] };
+  if (!t.titel) return;
+  S.taken.push(t);
+  const plek = overigeTaken().findIndex((x) => x.id === t.id) + 1;
+  logCoach('tip', z(`${q(t)} staat op je lijst, op plek ${plek}. Hij hoeft niet meteen vandaag.`, `${q(t)} toegevoegd. Plek ${plek}. Niet vandaag, tenzij het moet.`));
+  e.target.reset();
+  aankondig(`${t.titel} toegevoegd.`);
+  render();
+  $('#nieuw-titel').focus();
+});
+$('#parkeer-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = $('#parkeer-invoer'); const tekst = inp.value.trim(); if (!tekst) return;
+  S.parkeer.unshift({ id: nieuwId('p'), tekst, tijd: tijdNu() });
+  inp.value = '';
+  aankondig('Geparkeerd. Ga verder waar je was.');
+  render();
+  inp.focus();
+});
+$('#dag-afsluiten').addEventListener('click', () => { dagAfsluiten(); render(); });
+$('#herstel-data').addEventListener('click', () => {
+  S = voorbeeldData(); ui.openDetails.clear(); render(); aankondig('Voorbeelddata hersteld.');
+});
+
+/* ---------- Rondleiding ---------- */
+const TOUR = [
+  { doel: null, titel: 'Welkom bij Focuscoach',
+    tekst: 'Een planner met een coach die meekijkt. In vier korte stappen zie je de drie belangrijkste functies. Je kunt de rondleiding altijd sluiten met Esc.' },
+  { doel: '#paneel-prioriteit', titel: '1. Prioriteren met uitleg',
+    tekst: 'Je kiest hooguit drie taken voor vandaag. De volgorde volgt uit impact, deadline en hoe ver je al bent; wat bijna af is, krijgt voorrang. Onder ‘Waarom deze plek?’ zie je de rekensom.' },
+  { doel: '#paneel-focus', titel: '2. Focusblok en parkeerplaats',
+    tekst: 'Kies één taak en je ziet alleen de eerstvolgende stap en een klok. Schiet je iets anders te binnen? Parkeer het en werk door. Wil je halverwege wisselen, dan vraagt de app eerst of dat echt nodig is.' },
+  { doel: '#paneel-coach', titel: '3. De coach',
+    tekst: 'De coach kijkt naar je lijst. Hij moedigt aan en stuurt bij: nu ziet hij bijvoorbeeld een minder belangrijke taak op vandaag staan. Elk advies heeft één knop om het meteen te doen. Kies zelf of hij bemoedigend of direct praat.' },
+  { doel: null, titel: 'Probeer het zelf',
+    tekst: 'Tip: volg het advies van de coach, start dan een focusblok van 1 minuut (demo) en kijk wat er na afloop gebeurt. Wil je opnieuw beginnen? Gebruik ‘Voorbeelddata herstellen’.' },
+];
+const tourUi = { stap: 0, vorige: null };
+
+function plaatsTour() {
+  const st = TOUR[tourUi.stap]; const spot = $('#tour-spot'); const kaart = $('#tour-kaart');
+  const vw = innerWidth; const vh = innerHeight; const m = 16;
+  const kw = kaart.offsetWidth; const kh = kaart.offsetHeight;
+  if (!st.doel) {
+    spot.style.cssText = `top:${vh / 2}px;left:${vw / 2}px;width:0;height:0;`;
+    kaart.style.top = `${Math.max(m, (vh - kh) / 2)}px`; kaart.style.left = `${(vw - kw) / 2}px`;
+    return;
+  }
+  const r = $(st.doel).getBoundingClientRect();
+  const top = Math.max(6, r.top - 6); const bodem = Math.min(vh - 6, r.bottom + 6);
+  spot.style.cssText = `top:${top}px;left:${r.left - 6}px;width:${r.width + 12}px;height:${Math.max(0, bodem - top)}px;`;
+  let x; let y;
+  if (vw - r.right > kw + 2 * m) { x = r.right + m; y = Math.min(Math.max(m, r.top), vh - kh - m); }
+  else if (r.left > kw + 2 * m) { x = r.left - kw - m; y = Math.min(Math.max(m, r.top), vh - kh - m); }
+  else { x = (vw - kw) / 2; y = vh - kh - m; }
+  kaart.style.left = `${x}px`; kaart.style.top = `${y}px`;
+}
+function toonTourStap() {
+  const st = TOUR[tourUi.stap];
+  $('#tour-stap').textContent = `Stap ${tourUi.stap + 1} van ${TOUR.length}`;
+  $('#tour-titel').textContent = st.titel;
+  $('#tour-tekst').textContent = st.tekst;
+  $('#tour-terug').disabled = tourUi.stap === 0;
+  $('#tour-verder').textContent = tourUi.stap === TOUR.length - 1 ? 'Aan de slag' : 'Volgende';
+  if (st.doel) {
+    const el = $(st.doel);
+    el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.7 ? 'start' : 'center', behavior: 'auto' });
+  }
+  requestAnimationFrame(plaatsTour);
+  $('#tour-verder').focus();
+}
+function startTour() {
+  tourUi.vorige = document.activeElement; tourUi.stap = 0;
+  $('#tour').hidden = false; document.body.style.overflow = 'hidden';
+  $('#hoofd').inert = true;
+  toonTourStap();
+}
+function sluitTour() {
+  $('#tour').hidden = true; document.body.style.overflow = ''; $('#hoofd').inert = false;
+  try { localStorage.setItem(TOUR_GEZIEN, '1'); } catch { /* geen opslag */ }
+  scrollTo({ top: 0, behavior: 'auto' });
+  (tourUi.vorige && tourUi.vorige !== document.body ? tourUi.vorige : $('#start-rondleiding')).focus();
+}
+$('#start-rondleiding').addEventListener('click', startTour);
+$('#tour-sluit').addEventListener('click', sluitTour);
+$('#tour-terug').addEventListener('click', () => { if (tourUi.stap > 0) { tourUi.stap--; toonTourStap(); } });
+$('#tour-verder').addEventListener('click', () => { if (tourUi.stap < TOUR.length - 1) { tourUi.stap++; toonTourStap(); } else sluitTour(); });
+document.addEventListener('keydown', (e) => {
+  if ($('#tour').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); sluitTour(); }
+  else if (e.key === 'ArrowRight') $('#tour-verder').click();
+  else if (e.key === 'ArrowLeft') $('#tour-terug').click();
+  else if (e.key === 'Tab') { // focus binnen de kaart houden
+    const f = [...$('#tour-kaart').querySelectorAll('button:not(:disabled)')];
+    const i = f.indexOf(document.activeElement);
+    e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+  }
+});
+addEventListener('resize', () => { if (!$('#tour').hidden) plaatsTour(); });
+
+/* ---------- Start ---------- */
+laad();
+$('#datum-vandaag').textContent = new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' });
+render();
+setInterval(tik, 1000); tik();
+let tourGezien = false;
+try { tourGezien = localStorage.getItem(TOUR_GEZIEN) === '1'; } catch { /* geen opslag */ }
+if (!tourGezien) setTimeout(startTour, 400);
+
+  </script>
+</body>
+</html>
