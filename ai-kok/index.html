@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI-kok · Cluster Wonen (prototype)</title>
+  <meta name="description" content="Prototype: weekmenu's met 60/40-balans, restjes slim inzetten en bestellen op maat.">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex, nofollow">
+  <style>.demo-balk{flex:none;background:#1d7296;color:#fff;font:600 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 16px;text-align:center}.demo-balk b{background:#fff;color:#1d7296;border-radius:999px;padding:1px 10px;margin-right:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.demo-balk span{font-weight:400}.demo-balk a{color:#fff;margin-left:8px;white-space:nowrap}</style>
+</head>
+<body>
+  <div class="demo-balk" role="note"><b>Demo-omgeving</b>Gebouwd door AI in 11 minuten en 29 seconden, met verzonnen gegevens. <span>Vul geen echte gegevens in. Wat je invult, blijft alleen in je eigen browser.</span> <a href="../">Naar het overzicht</a></div>
+  <a class="skip" href="#main">Naar de inhoud</a>
+
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">🥕</span>
+        <div>
+          <p class="brand-name">AI-kok</p>
+          <p class="brand-sub">Cluster Wonen · prototype met verzonnen data</p>
+        </div>
+      </div>
+      <div class="top-tools">
+        <label class="loc">
+          <span>Woonlocatie</span>
+          <select id="locatie"></select>
+        </label>
+        <button type="button" class="btn ghost" data-act="tour">Rondleiding</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Onderdelen">
+      <button type="button" class="tab" data-tab="menu" id="tab-menu">Weekmenu</button>
+      <button type="button" class="tab" data-tab="voorraad" id="tab-voorraad">Voorraad &amp; restjes</button>
+      <button type="button" class="tab" data-tab="bestel" id="tab-bestel">Bestellijst</button>
+      <button type="button" class="tab" data-tab="besparing" id="tab-besparing">Besparing</button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="view" id="view-menu" aria-labelledby="tab-menu"></section>
+    <section class="view" id="view-voorraad" aria-labelledby="tab-voorraad" hidden></section>
+    <section class="view" id="view-bestel" aria-labelledby="tab-bestel" hidden></section>
+    <section class="view" id="view-besparing" aria-labelledby="tab-besparing" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p>Prototype. Alle locaties, bewoners, prijzen en voorraden zijn verzonnen. Er wordt niets verstuurd of besteld; gegevens blijven in deze browser.</p>
+    <button type="button" class="btn link" data-act="reset">Voorbeelddata herstellen</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="tour" class="tour" hidden>
+    <div class="tour-spot" aria-hidden="true"></div>
+    <div class="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" tabindex="-1">
+      <p class="tour-step" id="tour-step"></p>
+      <h2 id="tour-title"></h2>
+      <p id="tour-text"></p>
+      <div class="tour-actions">
+        <button type="button" class="btn link" data-act="tour-close">Sluiten</button>
+        <span class="grow"></span>
+        <button type="button" class="btn ghost" data-act="tour-prev">Vorige</button>
+        <button type="button" class="btn primary" data-act="tour-next">Volgende</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

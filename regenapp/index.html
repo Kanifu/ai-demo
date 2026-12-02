@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buienplanner</title>
+  <meta name="description" content="Regen en sneeuw op de kaart: gemeten radar van de afgelopen 2 uur en modelverwachting tot 8 uur vooruit, met tochtplanner. Eerlijk over bron en nauwkeurigheid.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <meta name="robots" content="noindex, nofollow">
+  <style>.demo-balk{flex:none;background:#1d7296;color:#fff;font:600 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:8px 16px;text-align:center}.demo-balk b{background:#fff;color:#1d7296;border-radius:999px;padding:1px 10px;margin-right:8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}.demo-balk span{font-weight:400}.demo-balk a{color:#fff;margin-left:8px;white-space:nowrap}</style>
+</head>
+<body>
+  <div class="demo-balk" role="note"><b>Demo-omgeving</b>Gebouwd door AI in 11 minuten en 39 seconden. <span>Gebruikt echte, vrij beschikbare weerdata. Geen officiële weersverwachting.</span> <a href="../">Naar het overzicht</a></div>
+  <a class="skip" href="#paneel">Naar de verwachting (tekst)</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path d="M7 15a5 5 0 1 1 1.6-9.7A6 6 0 0 1 19 9a4 4 0 0 1-1 7.9H7z" fill="currentColor" opacity=".9"/><path d="M8 19l-1 2M12 19l-1 2M16 19l-1 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <div>
+        <h1>Buienplanner</h1>
+        <p class="tagline">Regen op de kaart en het beste moment om te vertrekken</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button type="button" class="btn ghost" id="btn-tour">Rondleiding</button>
+      <button type="button" class="btn ghost" id="btn-bronnen">Over de data</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="map-section" id="kaartsectie" aria-label="Kaart met regen en tijdbalk">
+      <div class="map-tools">
+        <form id="zoekform" class="search" role="search" autocomplete="off">
+          <label for="zoek" class="sr-only">Zoek een plaats</label>
+          <input id="zoek" type="search" placeholder="Zoek een plaats, bijv. Zwolle of Annecy" aria-describedby="zoekhint">
+          <button type="submit" class="btn">Zoek</button>
+          <button type="button" class="btn ghost icon" id="btn-locate" title="Mijn locatie" aria-label="Gebruik mijn locatie">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          </button>
+          <span id="zoekhint" class="sr-only">Kies daarna een resultaat uit de lijst</span>
+        </form>
+        <ul id="zoekresultaten" class="search-results" hidden></ul>
+      </div>
+
+      <div id="map" aria-label="Kaart. Tik of klik op een plek voor de verwachting daar. Gebruik de pijltjestoetsen om te schuiven en plus of min om te zoomen."></div>
+
+      <div class="legend" id="legenda" aria-label="Legenda">
+        <div class="legend-title" id="legenda-titel">Verwachting (model), mm per uur</div>
+        <ul class="legend-scale" id="legenda-schaal"></ul>
+        <p class="legend-note" id="legenda-noot"></p>
+      </div>
+
+      <div class="timebar" id="tijdbalk">
+        <button type="button" class="btn icon" id="btn-play" aria-label="Afspelen" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" id="play-icon"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        </button>
+        <div class="timebar-main">
+          <div class="timebar-label">
+            <span class="badge" id="frame-badge">Laden…</span>
+            <strong id="frame-tijd">--:--</strong>
+            <span id="frame-rel" class="muted"></span>
+          </div>
+          <label for="tijd" class="sr-only">Tijdstip op de kaart</label>
+          <input type="range" id="tijd" min="0" max="0" value="0" step="1">
+          <div class="timebar-ticks" aria-hidden="true">
+            <span>−2 uur<br><small>gemeten</small></span>
+            <span id="tick-nu">nu</span>
+            <span>+8 uur<br><small>verwacht</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel" id="paneel" aria-label="Verwachting en planner">
+      <div class="tabs" role="tablist" aria-label="Onderdelen">
+        <button role="tab" id="tab-plek" aria-controls="pnl-plek" aria-selected="true">Op deze plek</button>
+        <button role="tab" id="tab-tocht" aria-controls="pnl-tocht" aria-selected="false" tabindex="-1">Tochtplanner</button>
+        <button role="tab" id="tab-bronnen" aria-controls="pnl-bronnen" aria-selected="false" tabindex="-1">Bronnen</button>
+      </div>
+
+      <!-- PLEK -->
+      <section role="tabpanel" id="pnl-plek" aria-labelledby="tab-plek" tabindex="0">
+        <div id="plek-leeg" class="empty">
+          <h2>Wanneer regent het hier?</h2>
+          <p>Tik of klik op de kaart, zoek een plaats of gebruik <em>Mijn locatie</em>. Je krijgt dan per kwartier de verwachte regen of sneeuw voor de komende 8 uur, met een eerlijke inschatting van hoe zeker dat is.</p>
+        </div>
+        <div id="plek-inhoud" hidden>
+          <h2 id="plek-naam">—</h2>
+          <p class="coords muted" id="plek-coords"></p>
+          <p class="summary" id="plek-samenvatting" aria-live="polite"></p>
+          <figure class="chart">
+            <div id="plek-grafiek"></div>
+            <figcaption class="chart-key">
+              <span><i class="sw sw-here"></i>hier</span>
+              <span><i class="sw sw-near"></i>max. binnen ~3 km</span>
+              <span><i class="sw sw-snow"></i>sneeuw</span>
+              <span><i class="sw sw-prob"></i>kans op neerslag (per uur)</span>
+            </figcaption>
+          </figure>
+          <details class="table-details">
+            <summary>Toon als tabel</summary>
+            <div class="table-wrap"><table id="plek-tabel"></table></div>
+          </details>
+          <section class="trust" aria-labelledby="trust-kop">
+            <h3 id="trust-kop">Hoe betrouwbaar is dit?</h3>
+            <ul id="plek-betrouwbaarheid"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- TOCHT -->
+      <section role="tabpanel" id="pnl-tocht" aria-labelledby="tab-tocht" tabindex="0" hidden>
+        <h2>Plan je tocht om de buien heen</h2>
+        <p class="muted">Teken je route op de kaart of laad een GPX-bestand. De app rekent voor elk vertrekmoment uit hoeveel regen je onderweg waarschijnlijk tegenkomt.</p>
+        <div class="route-actions">
+          <button type="button" class="btn" id="btn-teken" aria-pressed="false">Teken route</button>
+          <label class="btn ghost file">GPX laden<input type="file" id="gpx" accept=".gpx,application/gpx+xml" class="sr-only"></label>
+          <button type="button" class="btn ghost" id="btn-undo" disabled>Ongedaan</button>
+          <button type="button" class="btn ghost" id="btn-wis" disabled>Wis</button>
+        </div>
+        <p class="hint" id="teken-hint" hidden>Tik punten op de kaart in de volgorde van je route. Tik daarna op <strong>Klaar</strong>.</p>
+        <div class="field-row">
+          <label for="vervoer">Hoe ga je?</label>
+          <select id="vervoer">
+            <option value="18">Fiets (18 km/u)</option>
+            <option value="24">E-bike / racefiets (24 km/u)</option>
+            <option value="5">Wandelen (5 km/u)</option>
+            <option value="10">Hardlopen (10 km/u)</option>
+            <option value="eigen">Eigen snelheid…</option>
+          </select>
+          <span id="eigen-wrap" hidden>
+            <label for="eigen-snelheid" class="sr-only">Eigen snelheid in km per uur</label>
+            <input type="number" id="eigen-snelheid" min="1" max="60" step="0.5" value="15" inputmode="decimal"> km/u
+          </span>
+        </div>
+        <p id="route-info" class="route-info">Nog geen route.</p>
+        <button type="button" class="btn primary wide" id="btn-bereken" disabled>Bereken beste vertrektijd</button>
+        <div id="route-resultaat" aria-live="polite"></div>
+      </section>
+
+      <!-- BRONNEN -->
+      <section role="tabpanel" id="pnl-bronnen" aria-labelledby="tab-bronnen" tabindex="0" hidden>
+        <h2>Waar komt de data vandaan?</h2>
+        <p>Deze app gebruikt alleen vrije bronnen zonder account of sleutel. Hij is zo nauwkeurig als die bronnen zijn, en niet nauwkeuriger. Op de kaart zie je steeds of je naar een <strong>meting</strong> of een <strong>verwachting</strong> kijkt.</p>
+
+        <div class="source">
+          <h3>Gemeten regen: radar <span class="tag tag-measured">meting</span></h3>
+          <p><strong>Bron:</strong> <a href="https://www.rainviewer.com/api.html" target="_blank" rel="noopener">RainViewer</a>, een samenvoeging van nationale weerradars (o.a. KNMI, DWD, Météo-France).</p>
+          <ul>
+            <li><strong>Periode:</strong> alleen de afgelopen ~2 uur, beelden om de 10 minuten. <span id="radar-vers"></span></li>
+            <li><strong>Detail:</strong> de gratis tegels gaan tot zoomniveau 7, dat is in Nederland ongeveer 0,75 km per beeldpunt. Zoom je verder in, dan zie je hetzelfde beeld groter, niet scherper.</li>
+            <li><strong>Beperkingen:</strong> radar meet regen op enige hoogte, niet op de grond. Lichte motregen, sneeuw en buien achter bergen of ver van een radar kunnen ontbreken of verkeerd sterk lijken. Buiten Europa, Noord-Amerika en delen van Azië en Oceanië is de dekking beperkt of ontbreekt.</li>
+            <li><strong>Geen radarverwachting:</strong> de vrije bron biedt geen verwachting op basis van radarbeelden. Alles na "nu" komt van het weermodel hieronder.</li>
+          </ul>
+        </div>
+
+        <div class="source">
+          <h3>Verwachte regen en sneeuw: weermodellen <span class="tag tag-model">verwachting</span></h3>
+          <p><strong>Bron:</strong> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0). Open-Meteo kiest per plek het fijnste beschikbare model, van onder meer KNMI, DWD, Météo-France, ECMWF en NOAA. <span id="model-vers"></span></p>
+          <ul>
+            <li><strong>Detail (indicatie):</strong> in Nederland, België, Duitsland en omstreken ~1–2 km. In de rest van Europa en de VS ~2–3 km, in de rest van de wereld ~9–25 km. De app laat per plek zien hoe ver het gebruikte modelpunt van jouw klik ligt.</li>
+            <li><strong>Per kwartier:</strong> in Midden-Europa en Noord-Amerika rekent het model echt per 15 minuten. Elders worden kwartierwaarden afgeleid uit uurwaarden.</li>
+            <li><strong>Betrouwbaarheid:</strong> een model voorspelt <em>of</em> er buien in een gebied komen meestal redelijk. <em>Waar precies</em> een bui valt en <em>wanneer</em>, is binnen een paar kilometer en tot op het uur vaak onzeker, en dat wordt erger naarmate je verder vooruit kijkt. Daarom toont de app ook de natste waarde binnen ~3 km.</li>
+            <li><strong>Gebruikslimiet:</strong> de gratis Open-Meteo-dienst is bedoeld voor niet-commercieel gebruik en heeft een daglimiet. Elk kaartbeeld vraagt tot ~320 punten op. Voor een echte app is een eigen abonnement of eigen server nodig.</li>
+            <li><strong>Kans op neerslag</strong> per uur komt ook uit Open-Meteo en wordt afgeleid uit meerdere modelberekeningen.</li>
+          </ul>
+        </div>
+
+        <div class="source">
+          <h3>Kaart en plaatsnamen</h3>
+          <ul>
+            <li>Achtergrondkaart: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-bijdragers (standaardtegels, bedoeld voor licht gebruik; voor echt gebruik is een eigen tegelserver of -dienst nodig).</li>
+            <li>Zoeken op plaatsnaam: Open-Meteo Geocoding (GeoNames).</li>
+            <li>Je locatie wordt alleen in je browser gebruikt als je daar zelf om vraagt. De app stuurt dan alleen coördinaten naar Open-Meteo. Er is geen account en er wordt niets bewaard.</li>
+          </ul>
+        </div>
+
+        <div class="source honest">
+          <h3>Wat deze app níet kan</h3>
+          <ul>
+            <li>Regen tot op de straat voorspellen. De kaart laat zich ver inzoomen, maar de regenvlakken blijven bewust grof: fijner dan ~2 km kan geen weermodel een bui plaatsen.</li>
+            <li>Met zekerheid zeggen waar een bui over 3 tot 8 uur valt. Gebruik dat deel als "kans op buien in de buurt", niet als belofte.</li>
+            <li>Laten zien waar het langer dan ~2 uur geleden heeft geregend. Daarvoor is geen vrije radarbron zonder sleutel beschikbaar.</li>
+          </ul>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <p id="status" class="status" role="status" aria-live="polite"></p>
+
+  <!-- Rondleiding -->
+  <div id="tour" class="tour" hidden>
+    <div class="tour-spot" id="tour-spot"></div>
+    <div class="tour-box" role="dialog" aria-modal="true" aria-labelledby="tour-titel" aria-describedby="tour-tekst" tabindex="-1" id="tour-box">
+      <p class="tour-step" id="tour-stap">Stap 1 van 3</p>
+      <h2 id="tour-titel"></h2>
+      <p id="tour-tekst"></p>
+      <div class="tour-actions">
+        <button type="button" class="btn ghost" id="tour-sluit">Sluiten</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn ghost" id="tour-vorige">Vorige</button>
+        <button type="button" class="btn primary" id="tour-volgende">Volgende</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
